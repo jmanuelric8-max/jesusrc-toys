@@ -1,0 +1,11 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /backend/
+
+    # Si el archivo o carpeta física existe, la carga directamente
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+
+    # Redirige todo el tráfico hacia api/index.php pasando el parámetro endpoint
+    RewriteRule ^api/(.*)$ api/index.php?endpoint=$1 [QSA,L]
+</IfModule>

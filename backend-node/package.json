@@ -1,0 +1,23 @@
+{
+  "name": "jesus-rc-toys-backend",
+  "version": "1.0.0",
+  "description": "API RESTful Oficial en Node.js y Express - JESÚS RC TOYS S.A.C.",
+  "main": "server.js",
+  "type": "module",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cloudinary": "^2.5.1",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.1",
+    "multer": "^1.4.5-lts.1",
+    "mysql2": "^3.11.4"
+  }
+}
