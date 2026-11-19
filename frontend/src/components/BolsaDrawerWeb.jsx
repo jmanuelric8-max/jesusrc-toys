@@ -3,7 +3,9 @@ import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { apiFetch } from '../services/api';
+import { obtenerDireccionPorCoordenadas } from '../utils/geocoding';
 import { BolsaCheckoutFormWeb } from './BolsaCheckoutFormWeb';
+import { ModalSelectorMapaWeb } from './ModalSelectorMapaWeb';
 import { 
   X, Trash2, Plus, Minus, ShoppingBag, CheckCircle2, 
   AlertCircle, ArrowRight, Lock, UserCheck
@@ -34,6 +36,8 @@ export const BolsaDrawerWeb = ({ onRequiereLogin }) => {
 
   const [direccionExacta, setDireccionExacta] = useState('');
   const [referenciaEntrega, setReferenciaEntrega] = useState('');
+  const [modalMapaWebAbierto, setModalMapaWebAbierto] = useState(false);
+
   const [tipoComprobante, setTipoComprobante] = useState('BOLETA');
   const [metodoPago, setMetodoPago] = useState('YAPE');
   const [numeroOperacion, setNumeroOperacion] = useState('');
@@ -98,6 +102,56 @@ export const BolsaDrawerWeb = ({ onRequiereLogin }) => {
     } finally {
       setCalculandoFlete(false);
     }
+  };
+
+  const handleConfirmarMapa = ({ distrito, direccion, lat, lng, distanciaKm, flete }) => {
+    setDistritoSeleccionado({
+      nombre: distrito,
+      flete,
+      distKm: distanciaKm,
+      lat,
+      lng
+    });
+    setDireccionExacta(direccion);
+    setDistanciaKmCalculada(distanciaKm);
+    setFleteCalculado(flete);
+    setModalMapaWebAbierto(false);
+    mostrarToast(`📍 Ubicación fijada: ${distrito} (${distanciaKm} km)`, 'exito');
+  };
+
+  const handleDetectarGpsWeb = () => {
+    if (!navigator.geolocation) {
+      mostrarToast('Tu navegador no soporta geolocalización GPS.', 'aviso');
+      return;
+    }
+    setCalculandoFlete(true);
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        try {
+          const info = await obtenerDireccionPorCoordenadas(lat, lng);
+          const res = await apiFetch(`/ventas/calcular-flete?lat=${lat}&lng=${lng}`);
+          const flete = res.exito && res.datos ? Number(res.datos.total_flete) : 12.0;
+          const distKm = res.exito && res.datos ? Number(res.datos.distancia_km) : 4.5;
+
+          setDistritoSeleccionado({ nombre: info.distrito, flete, distKm, lat, lng });
+          setDireccionExacta(info.direccion);
+          setDistanciaKmCalculada(distKm);
+          setFleteCalculado(flete);
+          mostrarToast(`📍 GPS detectado: ${info.distrito} (${distKm} km)`, 'exito');
+        } catch (e) {
+          mostrarToast('No se pudo calcular el flete GPS.', 'error');
+        } finally {
+          setCalculandoFlete(false);
+        }
+      },
+      () => {
+        setCalculandoFlete(false);
+        mostrarToast('Permiso de GPS denegado. Usa el botón "Elegir en Mapa".', 'aviso');
+      },
+      { enableHighAccuracy: true, timeout: 8000 }
+    );
   };
 
   const handleSubirVoucher = async (e) => {
@@ -192,7 +246,7 @@ export const BolsaDrawerWeb = ({ onRequiereLogin }) => {
     }
 
     if (!direccionExacta.trim()) {
-      const msg = 'Por favor escribe tu dirección exacta de entrega.';
+      const msg = 'Por favor escribe tu dirección exacta o elígela en el mapa.';
       setErrorVenta(msg);
       mostrarToast(msg, 'aviso');
       return;
@@ -378,6 +432,8 @@ export const BolsaDrawerWeb = ({ onRequiereLogin }) => {
                     distritos={distritos}
                     distritoSeleccionado={distritoSeleccionado}
                     onSeleccionarDistrito={cotizarFleteDistrito}
+                    onAbrirMapaClick={() => setModalMapaWebAbierto(true)}
+                    onDetectarGpsClick={handleDetectarGpsWeb}
                     fleteCalculado={flete}
                     calculandoFlete={calculandoFlete}
                     direccionExacta={direccionExacta}
@@ -467,6 +523,14 @@ export const BolsaDrawerWeb = ({ onRequiereLogin }) => {
 
         </div>
       </div>
+
+      <ModalSelectorMapaWeb
+        abierto={modalMapaWebAbierto}
+        latInicial={distritoSeleccionado.lat}
+        lngInicial={distritoSeleccionado.lng}
+        alCerrar={() => setModalMapaWebAbierto(false)}
+        alConfirmarUbicacion={handleConfirmarMapa}
+      />
     </div>
   );
 };

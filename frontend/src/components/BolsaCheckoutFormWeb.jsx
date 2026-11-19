@@ -1,10 +1,15 @@
 import React, { useRef } from 'react';
-import { Truck, Tag, Smartphone, Banknote, Award, Building2, Upload, CheckCircle2, FileText } from 'lucide-react';
+import { 
+  Truck, Tag, Smartphone, Banknote, Award, Building2, 
+  Upload, CheckCircle2, FileText, Map, Crosshair 
+} from 'lucide-react';
 
 export const BolsaCheckoutFormWeb = ({
   distritos,
   distritoSeleccionado,
   onSeleccionarDistrito,
+  onAbrirMapaClick,
+  onDetectarGpsClick,
   fleteCalculado,
   calculandoFlete,
   direccionExacta,
@@ -34,13 +39,38 @@ export const BolsaCheckoutFormWeb = ({
 }) => {
   const voucherInputRef = useRef(null);
 
+  const esDistritoPersonalizado = !distritos.some((d) => d.nombre === distritoSeleccionado.nombre);
+
   return (
     <>
       <div className="space-y-2 pt-2 border-t border-slate-100">
-        <label className="text-[11px] font-bold text-slate-700 flex items-center space-x-1">
-          <Truck className="w-3.5 h-3.5 text-rose-600" />
-          <span>Distrito de Entrega (Lima):</span>
-        </label>
+        <div className="flex items-center justify-between gap-2">
+          <label className="text-[11px] font-bold text-slate-700 flex items-center space-x-1">
+            <Truck className="w-3.5 h-3.5 text-rose-600" />
+            <span>Destino de Entrega:</span>
+          </label>
+
+          <div className="flex items-center space-x-1.5">
+            <button
+              type="button"
+              onClick={onAbrirMapaClick}
+              className="px-2.5 py-1 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-[10px] font-bold flex items-center space-x-1 shadow-xs cursor-pointer"
+            >
+              <Map className="w-3 h-3" />
+              <span>Elegir en Mapa</span>
+            </button>
+            <button
+              type="button"
+              onClick={onDetectarGpsClick}
+              className="px-2 py-1 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-[10px] font-bold flex items-center space-x-1 cursor-pointer"
+              title="Detectar mi GPS actual"
+            >
+              <Crosshair className="w-3 h-3 text-rose-400" />
+              <span>GPS</span>
+            </button>
+          </div>
+        </div>
+
         <select
           value={distritoSeleccionado.nombre}
           onChange={(e) => {
@@ -49,6 +79,11 @@ export const BolsaCheckoutFormWeb = ({
           }}
           className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900"
         >
+          {esDistritoPersonalizado && (
+            <option value={distritoSeleccionado.nombre}>
+              📍 {distritoSeleccionado.nombre} ({distritoSeleccionado.distKm} km)
+            </option>
+          )}
           {distritos.map((d) => (
             <option key={d.nombre} value={d.nombre}>
               {d.nombre} ({d.distKm} km)
@@ -141,7 +176,7 @@ export const BolsaCheckoutFormWeb = ({
           <span>Comprobante Electrónico:</span>
         </span>
         <div className="grid grid-cols-2 gap-2">
-          {['BOLETA', 'FACTURA'].map(t => (
+          {['BOLETA', 'FACTURA'].map((t) => (
             <button
               key={t}
               type="button"
