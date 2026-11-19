@@ -12,6 +12,17 @@ import {
   CheckCircle2, ShoppingBag, Camera, Pencil, Flame, Sparkles
 } from 'lucide-react';
 
+function obtenerEmojiCategoria(nombre = '') {
+  const n = nombre.toLowerCase();
+  if (n.includes('bloque') || n.includes('construc')) return '🧱';
+  if (n.includes('figura') || n.includes('marvel')) return '🦸';
+  if (n.includes('mesa') || n.includes('estrategia')) return '🎲';
+  if (n.includes('muñec') || n.includes('accesorio')) return '🎎';
+  if (n.includes('vehícul') || n.includes('pista') || n.includes('carrera')) return '🏎️';
+  if (n.includes('robót') || n.includes('stem')) return '🤖';
+  return '🧸';
+}
+
 export const CatalogoView = () => {
   const { usuario } = useAuth();
   const { agregarAlCarrito, setBolsaAbierta } = useCart();
@@ -61,7 +72,7 @@ export const CatalogoView = () => {
     try {
       const res = await apiFetch('/deseos');
       if (res.exito && res.datos) {
-        setDeseosSet(new Set(res.datos.map(d => d.juguete_id)));
+        setDeseosSet(new Set(res.datos.map((d) => d.juguete_id)));
       }
     } catch (err) {}
   };
@@ -80,7 +91,7 @@ export const CatalogoView = () => {
       });
 
       if (res.exito) {
-        setDeseosSet(prev => {
+        setDeseosSet((prev) => {
           const nuevo = new Set(prev);
           if (res.datos.en_lista) nuevo.add(jugueteId);
           else nuevo.delete(jugueteId);
@@ -107,7 +118,7 @@ export const CatalogoView = () => {
       if (query.trim()) params.append('buscar', query.trim());
       if (marca) params.append('marca', marca);
       if (destacados) params.append('destacados', '1');
-      
+
       const queryString = params.toString();
       if (queryString) url += `?${queryString}`;
 
@@ -116,7 +127,7 @@ export const CatalogoView = () => {
         setJuguetes(res.datos);
         if (esInicial) {
           setTodosJuguetes(res.datos);
-          const unicas = [...new Set(res.datos.map(j => j.marca).filter(Boolean))].sort();
+          const unicas = [...new Set(res.datos.map((j) => j.marca).filter(Boolean))].sort();
           setMarcasDisponibles(unicas);
         }
       }
@@ -165,7 +176,7 @@ export const CatalogoView = () => {
   };
 
   const juguetesMostrados = soloOfertas
-    ? juguetes.filter(j => j.precio_oferta !== null && Number(j.precio_oferta) > 0)
+    ? juguetes.filter((j) => j.precio_oferta !== null && Number(j.precio_oferta) > 0)
     : juguetes;
 
   return (
@@ -189,11 +200,11 @@ export const CatalogoView = () => {
               onClick={() => handleFiltrarCategoria(null)}
               className={`px-4 py-2 rounded-xl text-xs font-bold transition shadow-sm cursor-pointer ${
                 categoriaSeleccionada === null
-                  ? 'bg-rose-600 text-white shadow-rose-600/20'
+                  ? 'bg-rose-600 text-white shadow-rose-600/30'
                   : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'
               }`}
             >
-              Todas las Categorías
+              ✨ Todas las Categorías
             </button>
             {categorias.map((cat) => (
               <button
@@ -201,11 +212,11 @@ export const CatalogoView = () => {
                 onClick={() => handleFiltrarCategoria(cat.id)}
                 className={`px-4 py-2 rounded-xl text-xs font-bold transition shadow-sm cursor-pointer ${
                   categoriaSeleccionada === cat.id
-                    ? 'bg-rose-600 text-white shadow-rose-600/20'
+                    ? 'bg-rose-600 text-white shadow-rose-600/30'
                     : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'
                 }`}
               >
-                {cat.nombre} ({cat.total_juguetes})
+                {obtenerEmojiCategoria(cat.nombre)} {cat.nombre} ({cat.total_juguetes})
               </button>
             ))}
           </div>
@@ -213,12 +224,12 @@ export const CatalogoView = () => {
           <form onSubmit={handleBuscar} className="w-full lg:w-72 relative shrink-0">
             <input
               type="text"
-              placeholder="Buscar por nombre, marca o SKU..."
+              placeholder="Buscar juguete, marca o SKU..."
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500 shadow-sm"
+              className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 shadow-sm"
             />
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
           </form>
         </div>
 
@@ -233,7 +244,7 @@ export const CatalogoView = () => {
             }`}
           >
             <Flame className="w-3.5 h-3.5" />
-            <span>Solo Ofertas</span>
+            <span>🔥 Solo Ofertas</span>
           </button>
 
           <button
@@ -246,7 +257,7 @@ export const CatalogoView = () => {
             }`}
           >
             <Sparkles className="w-3.5 h-3.5" />
-            <span>Destacados</span>
+            <span>⭐ Destacados</span>
           </button>
 
           <select
@@ -254,8 +265,8 @@ export const CatalogoView = () => {
             onChange={(e) => handleFiltrarMarca(e.target.value)}
             className="px-3.5 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 cursor-pointer"
           >
-            <option value="">Todas las Marcas</option>
-            {marcasDisponibles.map(m => (
+            <option value="">🏷️ Todas las Marcas</option>
+            {marcasDisponibles.map((m) => (
               <option key={m} value={m}>{m}</option>
             ))}
           </select>
@@ -266,7 +277,7 @@ export const CatalogoView = () => {
               onClick={limpiarFiltros}
               className="px-3 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-xl text-xs font-bold transition cursor-pointer"
             >
-              Limpiar Filtros
+              ✖ Limpiar Filtros
             </button>
           )}
         </div>
@@ -274,11 +285,11 @@ export const CatalogoView = () => {
 
       {cargando ? (
         <div className="text-center py-20 text-slate-500 font-medium text-sm">
-          Cargando catálogo en tiempo real desde la base de datos...
+          Cargando catálogo mágico desde la nube...
         </div>
       ) : juguetesMostrados.length === 0 ? (
-        <div className="text-center py-20 bg-white rounded-2xl border border-slate-200">
-          <p className="text-slate-600 font-semibold text-base">No se encontraron productos con los criterios seleccionados.</p>
+        <div className="text-center py-20 bg-white rounded-3xl border border-slate-200">
+          <p className="text-slate-600 font-semibold text-base">No se encontraron juguetes con los criterios seleccionados.</p>
           <button
             onClick={limpiarFiltros}
             className="mt-4 px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold hover:bg-slate-800 transition cursor-pointer"
@@ -292,31 +303,40 @@ export const CatalogoView = () => {
             const esDeseado = deseosSet.has(j.id);
             const tieneOferta = j.precio_oferta !== null && Number(j.precio_oferta) > 0;
             const precioOficial = Number(tieneOferta ? j.precio_oferta : j.precio_venta);
+            const descuentoPct = tieneOferta
+              ? Math.round((1 - Number(j.precio_oferta) / Number(j.precio_venta)) * 100)
+              : 0;
 
             return (
               <div
                 key={j.id}
-                className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col justify-between group"
+                className="toy-card-elevate bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm flex flex-col justify-between group"
               >
                 <div>
-                  <div className="h-60 bg-slate-50 relative overflow-hidden flex items-center justify-center p-3 border-b border-slate-100">
+                  <div className="h-64 bg-slate-50 relative overflow-hidden flex items-center justify-center p-4 border-b border-slate-100">
                     <img
                       src={j.imagen_portada}
                       alt={j.nombre}
-                      className="max-h-full max-w-full object-contain rounded-xl group-hover:scale-105 transition duration-300"
+                      className="max-h-full max-w-full object-contain rounded-xl group-hover:scale-110 transition duration-500"
                     />
-                    
-                    <span className="absolute top-3 left-3 bg-slate-900/80 backdrop-blur-md text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">
+
+                    <span className="absolute top-3 left-3 bg-slate-900/85 backdrop-blur-md text-white text-[11px] font-bold px-3 py-1 rounded-xl shadow-sm">
                       {j.marca}
                     </span>
 
+                    {tieneOferta && descuentoPct > 0 && (
+                      <span className="absolute top-3 right-3 bg-rose-600 text-white text-[10px] font-black px-2.5 py-1 rounded-xl shadow-md">
+                        🔥 -{descuentoPct}% OFF
+                      </span>
+                    )}
+
                     {puedeEditarCatalogo && (
-                      <div className="absolute bottom-3 left-3 flex items-center space-x-1.5">
+                      <div className="absolute bottom-3 left-3 flex items-center space-x-1.5 opacity-95 group-hover:opacity-100 transition">
                         <button
                           type="button"
                           onClick={(e) => { e.stopPropagation(); setJugueteEditarFoto(j); }}
                           title="Cambiar foto del juguete"
-                          className="px-2 py-1.5 rounded-xl bg-slate-900/85 hover:bg-rose-600 text-white backdrop-blur-md shadow-md text-[10px] font-bold flex items-center space-x-1 transition cursor-pointer"
+                          className="px-2.5 py-1.5 rounded-xl bg-slate-900/85 hover:bg-rose-600 text-white backdrop-blur-md shadow-md text-[10px] font-bold flex items-center space-x-1 transition cursor-pointer"
                         >
                           <Camera className="w-3.5 h-3.5" />
                           <span>Foto</span>
@@ -325,7 +345,7 @@ export const CatalogoView = () => {
                           type="button"
                           onClick={(e) => { e.stopPropagation(); setJugueteEditarDatos(j); }}
                           title="Editar nombre, precio, oferta o relacionados"
-                          className="px-2 py-1.5 rounded-xl bg-slate-900/85 hover:bg-indigo-600 text-white backdrop-blur-md shadow-md text-[10px] font-bold flex items-center space-x-1 transition cursor-pointer"
+                          className="px-2.5 py-1.5 rounded-xl bg-slate-900/85 hover:bg-indigo-600 text-white backdrop-blur-md shadow-md text-[10px] font-bold flex items-center space-x-1 transition cursor-pointer"
                         >
                           <Pencil className="w-3.5 h-3.5" />
                           <span>Editar</span>
@@ -335,14 +355,14 @@ export const CatalogoView = () => {
 
                     <button
                       onClick={(e) => toggleDeseo(j.id, e)}
-                      title={esDeseado ? 'Quitar de lista de deseos' : 'Guardar en lista de deseos'}
-                      className="absolute bottom-3 right-3 p-2 rounded-xl bg-white/90 backdrop-blur-md shadow-md text-slate-400 hover:text-rose-600 transition cursor-pointer"
+                      title={esDeseado ? 'Quitar de favoritos' : 'Guardar en favoritos'}
+                      className="absolute bottom-3 right-3 p-2.5 rounded-2xl bg-white/95 backdrop-blur-md shadow-md text-slate-400 hover:text-rose-600 hover:scale-110 transition cursor-pointer"
                     >
                       <Heart className={`w-4 h-4 ${esDeseado ? 'text-rose-600 fill-rose-600' : ''}`} />
                     </button>
 
-                    {j.quiebre_stock === 1 && (
-                      <span className="absolute top-3 right-3 bg-amber-500 text-white text-[10px] font-black px-2 py-1 rounded-lg flex items-center space-x-1 shadow-sm">
+                    {!tieneOferta && j.quiebre_stock === 1 && (
+                      <span className="absolute top-3 right-3 bg-amber-500 text-white text-[10px] font-black px-2.5 py-1 rounded-xl flex items-center space-x-1 shadow-sm">
                         <AlertTriangle className="w-3 h-3" />
                         <span>STOCK CRÍTICO</span>
                       </span>
@@ -351,11 +371,17 @@ export const CatalogoView = () => {
 
                   <div className="p-5 space-y-2">
                     <div className="flex items-center justify-between text-xs text-slate-500">
-                      <span>{j.categoria_nombre}</span>
-                      <span className="font-semibold text-rose-600">{j.edad_recomendada}</span>
+                      <span className="font-semibold">
+                        {obtenerEmojiCategoria(j.categoria_nombre)} {j.categoria_nombre}
+                      </span>
+                      <span className="font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-lg">
+                        {j.edad_recomendada}
+                      </span>
                     </div>
 
-                    <h3 className="font-bold text-slate-900 text-base line-clamp-1">{j.nombre}</h3>
+                    <h3 className="font-black text-slate-900 text-base line-clamp-1 group-hover:text-rose-600 transition">
+                      {j.nombre}
+                    </h3>
                     <p className="text-slate-500 text-xs line-clamp-2 leading-relaxed">{j.descripcion}</p>
 
                     <div className="flex items-center space-x-1.5 pt-1">
@@ -374,14 +400,14 @@ export const CatalogoView = () => {
                   </div>
                 </div>
 
-                <div className="p-5 pt-0 border-t border-slate-100 mt-4 flex flex-col space-y-3">
+                <div className="p-5 pt-3 border-t border-slate-100 mt-2 flex flex-col space-y-3">
                   <div className="flex items-center justify-between">
                     <div>
                       <div className="text-[10px] text-slate-400 font-medium">
                         {tieneOferta ? 'Precio Oferta:' : 'Precio Oficial:'}
                       </div>
                       <div className="flex items-baseline space-x-2">
-                        <span className="text-base font-black text-rose-600">S/ {precioOficial.toFixed(2)}</span>
+                        <span className="text-lg font-black text-rose-600">S/ {precioOficial.toFixed(2)}</span>
                         {tieneOferta && (
                           <span className="text-xs text-slate-400 line-through font-mono">
                             S/ {Number(j.precio_venta).toFixed(2)}
@@ -410,7 +436,7 @@ export const CatalogoView = () => {
                     <button
                       onClick={() => { agregarAlCarrito(j, 1); setBolsaAbierta(true); }}
                       disabled={j.stock_actual <= 0}
-                      className="py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition flex items-center justify-center space-x-1.5 shadow-sm shadow-rose-600/30 disabled:opacity-50 cursor-pointer"
+                      className="py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition flex items-center justify-center space-x-1.5 shadow-md shadow-rose-600/30 disabled:opacity-50 cursor-pointer"
                     >
                       <ShoppingBag className="w-3.5 h-3.5" />
                       <span>{j.stock_actual <= 0 ? 'Agotado' : 'Comprar'}</span>
