@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { apiFetch, apiDownload } from '../services/api';
+import { useToast } from '../context/ToastContext';
+import { CloudArquitecturaPanel } from '../components/CloudArquitecturaPanel';
 import { 
   Server, 
   Database, 
@@ -14,6 +16,8 @@ import {
 } from 'lucide-react';
 
 export const ServidorView = () => {
+  const { mostrarToast } = useToast();
+
   const [metricas, setMetricas] = useState(null);
   const [logs, setLogs] = useState([]);
   const [backups, setBackups] = useState([]);
@@ -23,9 +27,27 @@ export const ServidorView = () => {
   const [descargandoNombre, setDescargandoNombre] = useState(null);
   const [mensajeExito, setMensajeExito] = useState('');
 
+  const [latenciaMs, setLatenciaMs] = useState(null);
+  const [verificandoPing, setVerificandoPing] = useState(false);
+
   useEffect(() => {
     cargarDatos();
+    medirLatencia();
   }, []);
+
+  const medirLatencia = async () => {
+    setVerificandoPing(true);
+    try {
+      const t0 = performance.now();
+      await apiFetch('/estado');
+      const t1 = performance.now();
+      setLatenciaMs(Math.round(t1 - t0));
+    } catch (err) {
+      setLatenciaMs(null);
+    } finally {
+      setVerificandoPing(false);
+    }
+  };
 
   const cargarDatos = async () => {
     setCargando(true);
@@ -52,12 +74,14 @@ export const ServidorView = () => {
     try {
       const res = await apiFetch('/servidor/backup', { method: 'POST' });
       if (res.exito) {
-        setMensajeExito(`¡Respaldo ${res.datos.archivo} (${res.datos.peso_kb} KB) generado y auditado con éxito!`);
+        const msg = `¡Respaldo ${res.datos.archivo} (${res.datos.peso_kb} KB) generado y auditado con éxito!`;
+        setMensajeExito(msg);
+        mostrarToast(msg, 'exito');
         cargarDatos();
         setTimeout(() => setMensajeExito(''), 6000);
       }
     } catch (err) {
-      alert(err.message || 'Error al generar respaldo.');
+      mostrarToast(err.message || 'Error al generar respaldo.', 'error');
     } finally {
       setGenerandoBackup(false);
     }
@@ -67,8 +91,9 @@ export const ServidorView = () => {
     setDescargandoNombre(nombreArchivo);
     try {
       await apiDownload(`/servidor/descargar?archivo=${encodeURIComponent(nombreArchivo)}`, nombreArchivo);
+      mostrarToast(`📥 Descargando respaldo ${nombreArchivo}`, 'info');
     } catch (err) {
-      alert(err.message || 'No se pudo descargar el archivo de respaldo.');
+      mostrarToast(err.message || 'No se pudo descargar el archivo de respaldo.', 'error');
     } finally {
       setDescargandoNombre(null);
     }
@@ -82,10 +107,10 @@ export const ServidorView = () => {
         <div>
           <h2 className="text-2xl font-black text-slate-900 tracking-tight flex items-center space-x-2">
             <Server className="w-7 h-7 text-rose-600" />
-            <span>Consola de Servidores, Logs & Backups</span>
+            <span>Consola Cloud, Logs & Backups</span>
           </h2>
           <p className="text-xs text-slate-500 mt-1">
-            Monitoreo en producción de Apache, PHP 8.2 y MySQL / MariaDB en joselewis11238.store.
+            Monitoreo en producción de Node.js en Render, MySQL en Railway, Cloudinary y Vercel.
           </p>
         </div>
 
@@ -97,7 +122,7 @@ export const ServidorView = () => {
               pestaña === 'rendimiento' ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'
             }`}
           >
-            Servidores & MySQL
+            Cloud & MySQL
           </button>
           <button
             onClick={() => setPestaña('logs')}
@@ -106,7 +131,7 @@ export const ServidorView = () => {
             }`}
           >
             <Terminal className="w-3.5 h-3.5" />
-            <span>Logs de Acceso ({logs.length})</span>
+            <span>Logs ({logs.length})</span>
           </button>
           <button
             onClick={() => setPestaña('backups')}
@@ -115,10 +140,18 @@ export const ServidorView = () => {
             }`}
           >
             <HardDrive className="w-3.5 h-3.5" />
-            <span>Gestor de Backups ({backups.length})</span>
+            <span>Backups ({backups.length})</span>
           </button>
         </div>
       </div>
+
+      {/* Mapa Visual de Arquitectura Cloud en Vivo */}
+      <CloudArquitecturaPanel
+        latenciaMs={latenciaMs}
+        verificandoPing={verificandoPing}
+        onProbarPing={medirLatencia}
+        metricas={metricas}
+      />
 
       {mensajeExito && (
         <div className="p-4 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-2xl text-xs font-bold flex items-center space-x-2 animate-in fade-in">
@@ -132,40 +165,40 @@ export const ServidorView = () => {
         <div className="space-y-6 animate-in fade-in">
           {cargando ? (
             <div className="text-center py-20 text-xs text-slate-500 font-semibold">
-              Consultando métricas del sistema operativo y MySQL...
+              Consultando métricas de Render y Railway MySQL...
             </div>
           ) : metricas ? (
             <>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-2">
+                <div className="toy-card-elevate bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-bold text-slate-400 uppercase">Servidor Web</span>
+                    <span className="text-[11px] font-bold text-slate-400 uppercase">Backend API</span>
                     <Activity className="w-4 h-4 text-emerald-600" />
                   </div>
                   <div className="text-sm font-black text-slate-900 truncate">
-                    {metricas.servidor.software.split(' ')[0]}
+                    Render / Express.js
                   </div>
                   <div className="text-[10px] text-emerald-600 font-bold bg-emerald-50 px-2 py-0.5 rounded-md inline-block">
                     SSL HTTPS Activo
                   </div>
                 </div>
 
-                <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-2">
+                <div className="toy-card-elevate bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-bold text-slate-400 uppercase">Motor PHP {metricas.servidor.version_php}</span>
+                    <span className="text-[11px] font-bold text-slate-400 uppercase">{metricas.servidor.version_php}</span>
                     <Cpu className="w-4 h-4 text-indigo-600" />
                   </div>
                   <div className="text-xl font-black text-indigo-600">
                     {metricas.servidor.memoria_actual_mb} MB RAM
                   </div>
                   <div className="text-[10px] text-slate-400">
-                    Límite: {metricas.servidor.limite_memoria} (Pico: {metricas.servidor.memoria_pico_mb} MB)
+                    Heap: {metricas.servidor.memoria_pico_mb} MB • SO: {metricas.servidor.sistema_operativo.split(' ')[0]}
                   </div>
                 </div>
 
-                <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-2">
+                <div className="toy-card-elevate bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-bold text-slate-400 uppercase">Base de Datos</span>
+                    <span className="text-[11px] font-bold text-slate-400 uppercase">Railway MySQL</span>
                     <Database className="w-4 h-4 text-rose-600" />
                   </div>
                   <div className="text-xl font-black text-rose-600">
@@ -176,7 +209,7 @@ export const ServidorView = () => {
                   </div>
                 </div>
 
-                <div className="bg-slate-900 text-white p-5 rounded-3xl shadow-md space-y-2">
+                <div className="toy-card-elevate bg-slate-900 text-white p-5 rounded-3xl shadow-md space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-[11px] font-bold text-rose-400 uppercase">Hora del Servidor</span>
                     <Clock className="w-4 h-4 text-white" />
@@ -193,7 +226,7 @@ export const ServidorView = () => {
               <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
                 <div className="p-4 border-b bg-slate-50 flex items-center justify-between">
                   <span className="text-xs font-black text-slate-800 uppercase tracking-wider">
-                    Estructura Interna de Tablas en MySQL ({metricas.base_datos.nombre_bd})
+                    Estructura Interna de Tablas en Railway ({metricas.base_datos.nombre_bd})
                   </span>
                   <span className="text-[11px] text-slate-400">Auditoría information_schema</span>
                 </div>
@@ -210,7 +243,7 @@ export const ServidorView = () => {
                     </thead>
                     <tbody className="divide-y divide-slate-100">
                       {metricas.base_datos.tablas_detalle.map((t, idx) => (
-                        <tr key={idx} className="hover:bg-slate-50/50">
+                        <tr key={idx}>
                           <td className="p-3 font-mono font-bold text-slate-900">{t.nombre}</td>
                           <td className="p-3">
                             <span className="bg-slate-100 text-slate-700 px-2 py-0.5 rounded text-[10px] font-bold">
@@ -275,7 +308,7 @@ export const ServidorView = () => {
             <div>
               <h3 className="text-base font-black text-slate-900">Mantenimiento y Resguardo de Información</h3>
               <p className="text-xs text-slate-500 mt-0.5">
-                Genera volcados estructurales de las 22 tablas y datos de Jesús RC Toys para recuperación ante desastres.
+                Genera volcados estructurales de las 22 tablas y datos en Railway para recuperación ante desastres.
               </p>
             </div>
 
@@ -292,7 +325,7 @@ export const ServidorView = () => {
           <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
             <div className="p-4 border-b bg-slate-50 flex items-center justify-between">
               <span className="text-xs font-black text-slate-800 uppercase tracking-wider">
-                Archivos de Respaldo Generados en Servidor
+                Archivos de Respaldo Generados
               </span>
               <span className="text-[11px] text-slate-400">Directorio protegido: `backups/`</span>
             </div>

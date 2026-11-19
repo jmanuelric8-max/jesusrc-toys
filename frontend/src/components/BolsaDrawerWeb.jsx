@@ -45,7 +45,7 @@ export const BolsaDrawerWeb = ({ onRequiereLogin }) => {
   const [subiendoVoucher, setSubiendoVoucher] = useState(false);
 
   const [telefonoEmpresa, setTelefonoEmpresa] = useState('+51 956 785 869');
-  const [nombreEmpresa, setNombreEmpresa] = useState('Jesús RC Toys S.A.C.');
+  const [nombreEmpresa, setNombreEmpresa] = useState('JJ Toys');
   const [solesPorPunto, setSolesPorPunto] = useState(0.05);
   const [usarPuntos, setUsarPuntos] = useState(false);
 
@@ -68,7 +68,9 @@ export const BolsaDrawerWeb = ({ onRequiereLogin }) => {
           if (res.exito && res.datos) {
             if (res.datos.soles_por_punto) setSolesPorPunto(Number(res.datos.soles_por_punto));
             if (res.datos.telefono_contacto) setTelefonoEmpresa(res.datos.telefono_contacto);
-            if (res.datos.razon_social) setNombreEmpresa(res.datos.razon_social);
+            if (res.datos.nombre_comercial || res.datos.razon_social) {
+              setNombreEmpresa(res.datos.nombre_comercial || res.datos.razon_social);
+            }
           }
         })
         .catch(() => {});
@@ -457,6 +459,8 @@ export const BolsaDrawerWeb = ({ onRequiereLogin }) => {
                     numeroOperacion={numeroOperacion}
                     setNumeroOperacion={setNumeroOperacion}
                     telefonoEmpresa={telefonoEmpresa}
+                    nombreEmpresa={nombreEmpresa}
+                    totalAPagar={total}
                     voucherUrl={voucherUrl}
                     subiendoVoucher={subiendoVoucher}
                     onSubirVoucher={handleSubirVoucher}

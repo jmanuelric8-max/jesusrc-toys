@@ -20,13 +20,13 @@ export const PedidoCardWeb = ({ pedido, onVerBoletaClick }) => {
   const abrirConsultaWhatsApp = () => {
     const telefono = '51956785869';
     const mensaje = encodeURIComponent(
-      `¡Hola Jesús RC Toys! Deseo consultar el estado de mi pedido ${pedido.codigo_pedido} por S/ ${Number(pedido.total_pagar).toFixed(2)} emitido el ${pedido.created_at}.`
+      `¡Hola! Deseo consultar el estado de mi pedido ${pedido.codigo_pedido} por S/ ${Number(pedido.total_pagar).toFixed(2)} emitido el ${pedido.created_at}.`
     );
     window.open(`https://wa.me/${telefono}?text=${mensaje}`, '_blank');
   };
 
   return (
-    <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition space-y-4">
+    <div className="toy-card-elevate bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
       
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
         <div className="flex items-center space-x-3">
@@ -87,44 +87,51 @@ export const PedidoCardWeb = ({ pedido, onVerBoletaClick }) => {
             <Clock className="w-3.5 h-3.5 text-rose-600" />
             <span>Seguimiento de Reparto en Vivo:</span>
           </span>
-          <span className={`text-[11px] font-black uppercase ${
-            paso === 3 ? 'text-emerald-600' : paso === 2 ? 'text-blue-600' : 'text-amber-600'
+          <span className={`text-[11px] font-black uppercase flex items-center space-x-1 ${
+            paso === 3 ? 'text-emerald-600' : paso === 2 ? 'text-blue-600 animate-pulse' : 'text-amber-600'
           }`}>
-            {pedido.estado_envio.replace('_', ' ')}
+            {paso === 2 && <span>🛵</span>}
+            <span>{pedido.estado_envio.replace('_', ' ')}</span>
           </span>
         </div>
 
-        <div className="flex items-center justify-between relative px-4">
-          <div className="absolute left-6 right-6 top-1/2 -translate-y-1/2 h-1 bg-slate-200 z-0">
+        <div className="flex items-center justify-between relative px-4 pt-2">
+          <div className="absolute left-6 right-6 top-5 -translate-y-1/2 h-1.5 bg-slate-200 rounded-full z-0 overflow-hidden">
             <div 
-              className="h-full bg-rose-600 transition-all duration-500"
+              className="h-full bg-rose-600 transition-all duration-700"
               style={{ width: paso === 3 ? '100%' : paso === 2 ? '50%' : '0%' }}
-            ></div>
+            />
           </div>
 
           <div className="flex flex-col items-center space-y-1 relative z-10">
-            <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${
-              paso >= 1 ? 'bg-rose-600 text-white shadow-sm' : 'bg-slate-200 text-slate-500'
+            <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold ${
+              paso >= 1 ? 'bg-rose-600 text-white shadow-md' : 'bg-slate-200 text-slate-500'
             }`}>
-              <Package className="w-3.5 h-3.5" />
+              <Package className="w-4 h-4" />
             </div>
             <span className="text-[10px] font-bold text-slate-600">Almacén</span>
           </div>
 
           <div className="flex flex-col items-center space-y-1 relative z-10">
-            <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${
-              paso >= 2 ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-200 text-slate-500'
+            <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition ${
+              paso === 2
+                ? 'bg-blue-600 text-white shadow-lg ring-4 ring-blue-300/60 animate-bounce'
+                : paso > 2
+                ? 'bg-blue-600 text-white shadow-md'
+                : 'bg-slate-200 text-slate-500'
             }`}>
-              <Truck className="w-3.5 h-3.5" />
+              {paso === 2 ? <span className="text-sm">🛵</span> : <Truck className="w-4 h-4" />}
             </div>
-            <span className="text-[10px] font-bold text-slate-600">En Camino</span>
+            <span className={`text-[10px] font-bold ${paso === 2 ? 'text-blue-600' : 'text-slate-600'}`}>
+              {paso === 2 ? 'En Ruta...' : 'En Camino'}
+            </span>
           </div>
 
           <div className="flex flex-col items-center space-y-1 relative z-10">
-            <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${
-              paso >= 3 ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-200 text-slate-500'
+            <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold ${
+              paso >= 3 ? 'bg-emerald-600 text-white shadow-md ring-4 ring-emerald-200' : 'bg-slate-200 text-slate-500'
             }`}>
-              <CheckCircle2 className="w-3.5 h-3.5" />
+              <CheckCircle2 className="w-4 h-4" />
             </div>
             <span className="text-[10px] font-bold text-slate-600">Entregado</span>
           </div>
