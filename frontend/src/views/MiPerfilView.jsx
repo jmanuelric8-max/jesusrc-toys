@@ -1,12 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { apiFetch } from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { TarjetaVip3D } from '../components/TarjetaVip3D';
 import { User, Lock, Camera, CheckCircle2, AlertCircle, Save, Award, Upload, Trash2, MapPin } from 'lucide-react';
 
 export const MiPerfilView = () => {
   const { usuario, refrescarPerfil } = useAuth();
   const fileInputRef = useRef(null);
-  
+
   const [cargando, setCargando] = useState(true);
   const [guardando, setGuardando] = useState(false);
   const [subiendoFoto, setSubiendoFoto] = useState(false);
@@ -19,6 +20,7 @@ export const MiPerfilView = () => {
   const [telefono, setTelefono] = useState('');
   const [direccionHabitual, setDireccionHabitual] = useState('');
   const [fotoPerfil, setFotoPerfil] = useState('');
+  const [numeroDocumento, setNumeroDocumento] = useState('');
   const [passwordActual, setPasswordActual] = useState('');
   const [nuevaPassword, setNuevaPassword] = useState('');
 
@@ -40,6 +42,7 @@ export const MiPerfilView = () => {
         setEmail(u.email || '');
         setTelefono(u.telefono || '');
         setDireccionHabitual(u.direccion_habitual || '');
+        setNumeroDocumento(u.numero_documento || '');
         setFotoPerfil((u.foto_perfil && !u.foto_perfil.includes('unsplash')) ? u.foto_perfil : '');
         setPuntosClub(u.puntos_club || 0);
         setNivelFidelidad(u.nivel_fidelidad || 'ESTANDAR');
@@ -138,7 +141,7 @@ export const MiPerfilView = () => {
   if (cargando) {
     return (
       <div className="text-center py-20 text-xs text-slate-500 font-semibold">
-        Consultando tu información de usuario en MySQL...
+        Consultando tu información de usuario en la nube...
       </div>
     );
   }
@@ -171,12 +174,20 @@ export const MiPerfilView = () => {
           <div className="bg-slate-800/80 p-3 rounded-2xl border border-slate-700 flex items-center space-x-3">
             <Award className="w-6 h-6 text-amber-400" />
             <div>
-              <div className="text-[10px] text-slate-400 font-bold uppercase">Club Jesús RC</div>
+              <div className="text-[10px] text-slate-400 font-bold uppercase">Credencial Digital</div>
               <div className="text-sm font-black text-amber-400">{puntosClub} Puntos ({nivelFidelidad})</div>
             </div>
           </div>
         )}
       </div>
+
+      {/* Tarjeta VIP Holográfica 3D interactiva */}
+      <TarjetaVip3D
+        usuario={{ ...usuario, nombres, apellidos, email }}
+        puntos={puntosClub}
+        nivel={nivelFidelidad}
+        documento={numeroDocumento}
+      />
 
       {mensajeExito && (
         <div className="p-4 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-2xl text-xs font-bold flex items-center space-x-2 animate-in fade-in">
