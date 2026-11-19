@@ -4,6 +4,8 @@ import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 import { CatalogoHeroBanner } from '../components/CatalogoHeroBanner';
+import { CintaMarcasOficiales } from '../components/CintaMarcasOficiales';
+import { CatalogoSkeletonGrid } from '../components/CatalogoSkeletonGrid';
 import { ModalDetalleJuguete } from '../components/ModalDetalleJuguete';
 import { ModalNuevoJuguete } from '../components/ModalNuevoJuguete';
 import { ModalEditarFotoJuguete } from '../components/ModalEditarFotoJuguete';
@@ -188,10 +190,16 @@ export const CatalogoView = () => {
     : juguetes;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <CatalogoHeroBanner
         puedeEditarCatalogo={puedeEditarCatalogo}
         onNuevoProductoClick={() => setModalNuevoJugueteAbierto(true)}
+      />
+
+      <CintaMarcasOficiales
+        marcas={marcasDisponibles}
+        marcaSeleccionada={marcaSeleccionada}
+        onSeleccionarMarca={handleFiltrarMarca}
       />
 
       {mensajeExito && (
@@ -268,17 +276,6 @@ export const CatalogoView = () => {
             <span>⭐ Destacados</span>
           </button>
 
-          <select
-            value={marcaSeleccionada}
-            onChange={(e) => handleFiltrarMarca(e.target.value)}
-            className="px-3.5 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 cursor-pointer"
-          >
-            <option value="">🏷️ Todas las Marcas</option>
-            {marcasDisponibles.map((m) => (
-              <option key={m} value={m}>{m}</option>
-            ))}
-          </select>
-
           {(categoriaSeleccionada || marcaSeleccionada || soloDestacados || soloOfertas || busqueda) && (
             <button
               type="button"
@@ -292,9 +289,7 @@ export const CatalogoView = () => {
       </div>
 
       {cargando ? (
-        <div className="text-center py-20 text-slate-500 font-medium text-sm">
-          Cargando catálogo mágico desde la nube...
-        </div>
+        <CatalogoSkeletonGrid cantidad={6} />
       ) : juguetesMostrados.length === 0 ? (
         <div className="text-center py-20 bg-white rounded-3xl border border-slate-200">
           <p className="text-slate-600 font-semibold text-base">No se encontraron juguetes con los criterios seleccionados.</p>

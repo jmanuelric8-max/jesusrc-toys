@@ -2,25 +2,33 @@ import React, { useState, useEffect } from 'react';
 import { apiFetch } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
-import { X, Star, ShieldCheck, CheckCircle2, MessageSquare, Send, Sparkles, ShoppingBag, Plus, Minus, Lock } from 'lucide-react';
+import { useToast } from '../context/ToastContext';
+import { 
+  X, Star, ShieldCheck, MessageSquare, Send, 
+  Sparkles, ShoppingBag, Plus, Minus, Lock, ZoomIn 
+} from 'lucide-react';
 
 export const ModalDetalleJuguete = ({ abierto, alCerrar, jugueteId }) => {
   const { usuario } = useAuth();
   const { agregarAlCarrito, setBolsaAbierta } = useCart();
+  const { mostrarToast } = useToast();
+
   const [juguete, setJuguete] = useState(null);
   const [resenasData, setResenasData] = useState({ promedio: 5.0, total_opiniones: 0, resenas: [] });
   const [cargando, setCargando] = useState(true);
   const [cantidad, setCantidad] = useState(1);
 
+  const [lupa, setLupa] = useState({ activo: false, x: 50, y: 50 });
+
   const [estrellasSeleccionadas, setEstrellasSeleccionadas] = useState(5);
   const [hoverEstrellas, setHoverEstrellas] = useState(0);
   const [comentario, setComentario] = useState('');
   const [enviandoResena, setEnviandoResena] = useState(false);
-  const [mensajeExito, setMensajeExito] = useState('');
 
   useEffect(() => {
     if (!abierto || !jugueteId) return;
     setCantidad(1);
+    setLupa({ activo: false, x: 50, y: 50 });
     cargarDetalle();
     cargarResenas();
   }, [abierto, jugueteId]);
@@ -62,13 +70,12 @@ export const ModalDetalleJuguete = ({ abierto, alCerrar, jugueteId }) => {
       });
 
       if (res.exito) {
-        setMensajeExito('¡Gracias por tu opinión! Tu reseña ha sido verificada y publicada.');
+        mostrarToast('⭐ ¡Gracias por tu opinión! Tu reseña fue publicada.', 'exito');
         setComentario('');
         cargarResenas();
-        setTimeout(() => setMensajeExito(''), 5000);
       }
     } catch (err) {
-      alert(err.message || 'Error al enviar reseña.');
+      mostrarToast(err.message || 'Error al enviar reseña.', 'error');
     } finally {
       setEnviandoResena(false);
     }
@@ -94,14 +101,33 @@ export const ModalDetalleJuguete = ({ abierto, alCerrar, jugueteId }) => {
         ) : juguete ? (
           <>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
-              <div className="h-80 sm:h-96 bg-slate-50 rounded-3xl overflow-hidden relative border border-slate-200 flex items-center justify-center p-4">
+              {/* Foto con Lupa Interactiva HD al pasar el mouse */}
+              <div
+                className="h-80 sm:h-96 bg-slate-50 rounded-3xl overflow-hidden relative border border-slate-200 flex items-center justify-center p-4 cursor-zoom-in"
+                onMouseMove={(e) => {
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  const x = ((e.clientX - rect.left) / rect.width) * 100;
+                  const y = ((e.clientY - rect.top) / rect.height) * 100;
+                  setLupa({ activo: true, x, y });
+                }}
+                onMouseLeave={() => setLupa({ activo: false, x: 50, y: 50 })}
+              >
                 <img
                   src={juguete.imagen_portada}
                   alt={juguete.nombre}
-                  className="max-h-full max-w-full object-contain rounded-2xl"
+                  className="max-h-full max-w-full object-contain rounded-2xl transition-transform duration-150 ease-out pointer-events-none"
+                  style={{
+                    transform: lupa.activo ? 'scale(2.15)' : 'scale(1)',
+                    transformOrigin: `${lupa.x}% ${lupa.y}%`
+                  }}
                 />
-                <span className="absolute top-4 left-4 bg-slate-900/80 backdrop-blur-md text-white text-xs font-bold px-3 py-1 rounded-xl">
+                <span className="absolute top-4 left-4 bg-slate-900/85 backdrop-blur-md text-white text-xs font-bold px-3 py-1 rounded-xl">
                   {juguete.marca}
+                </span>
+
+                <span className="absolute bottom-3 right-3 bg-slate-900/75 backdrop-blur-md text-white text-[10px] font-bold px-2.5 py-1 rounded-xl flex items-center space-x-1 pointer-events-none">
+                  <ZoomIn className="w-3.5 h-3.5 text-rose-400" />
+                  <span>{lupa.activo ? 'Lupa HD 2.1x' : 'Pasa el mouse para zoom'}</span>
                 </span>
               </div>
 
@@ -174,6 +200,7 @@ export const ModalDetalleJuguete = ({ abierto, alCerrar, jugueteId }) => {
                   <button
                     onClick={() => {
                       agregarAlCarrito(juguete, cantidad);
+                      mostrarToast(`🛍️ ${cantidad}x "${juguete.nombre}" agregado a tu bolsa`, 'exito');
                       alCerrar();
                       setBolsaAbierta(true);
                     }}
@@ -195,7 +222,7 @@ export const ModalDetalleJuguete = ({ abierto, alCerrar, jugueteId }) => {
                   <span>Productos Frecuentemente Comprados Juntos (Cross-Selling)</span>
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {juguete.venta_cruzada.map(rel => (
+                  {juguete.venta_cruzada.map((rel) => (
                     <div key={rel.id} className="flex items-center space-x-3 bg-white p-3 rounded-2xl border border-slate-200">
                       <img src={rel.imagen_portada} alt={rel.nombre} className="w-14 h-14 object-contain rounded-xl bg-slate-50 p-1" />
                       <div className="flex-1">
@@ -217,13 +244,6 @@ export const ModalDetalleJuguete = ({ abierto, alCerrar, jugueteId }) => {
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">Opiniones reales de clientes que han adquirido este producto.</p>
               </div>
-
-              {mensajeExito && (
-                <div className="p-4 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-2xl text-xs font-bold flex items-center space-x-2 animate-in fade-in">
-                  <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
-                  <span>{mensajeExito}</span>
-                </div>
-              )}
 
               {usuario ? (
                 <form onSubmit={handleEnviarResena} className="bg-slate-50 p-5 rounded-3xl border border-slate-100 space-y-3">
@@ -263,8 +283,8 @@ export const ModalDetalleJuguete = ({ abierto, alCerrar, jugueteId }) => {
                     placeholder="Comparte tu experiencia con la calidad del producto, acabados y empaque..."
                     value={comentario}
                     onChange={(e) => setComentario(e.target.value)}
-                    className="w-full p-3 bg-white border border-slate-200 rounded-2xl text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-rose-500"
-                  ></textarea>
+                    className="w-full p-3 bg-white border border-slate-200 rounded-2xl text-xs leading-relaxed"
+                  />
 
                   <div className="flex justify-end">
                     <button
