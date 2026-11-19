@@ -71,7 +71,6 @@ button:not(:disabled):active {
   transform: scale(0.97);
 }
 
-/* Tarjetas interactivas de juguetes, cupones y KPIs */
 .toy-card-elevate {
   transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
               box-shadow 0.26s ease,
@@ -84,7 +83,6 @@ button:not(:disabled):active {
   border-color: var(--brand-light) !important;
 }
 
-/* Filas de tablas con efecto hover elegante en Kardex, Ventas, Compras, Usuarios */
 tbody tr {
   transition: background-color 0.18s ease, transform 0.18s ease;
 }
@@ -93,7 +91,6 @@ tbody tr:hover {
   background-color: var(--brand-soft) !important;
 }
 
-/* Inputs y selects con halo brillante */
 input, select, textarea {
   transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
@@ -111,6 +108,15 @@ input:focus, select:focus, textarea:focus {
 
 .animate-float-slow {
   animation: floatSlow 4s ease-in-out infinite;
+}
+
+@keyframes toastShrink {
+  from { width: 100%; }
+  to { width: 0%; }
+}
+
+.animate-toast-shrink {
+  animation: toastShrink 4.2s linear forwards;
 }
 
 /* ========================================================================== */
@@ -174,7 +180,6 @@ html.dark tbody tr:hover {
   background-color: rgba(30, 41, 59, 0.85) !important;
 }
 
-/* Scrollbars sutiles */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;

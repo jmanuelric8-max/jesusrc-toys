@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 import { apiFetch } from '../services/api';
 import { BolsaCheckoutFormWeb } from './BolsaCheckoutFormWeb';
 import { 
@@ -15,6 +16,7 @@ export const BolsaDrawerWeb = ({ onRequiereLogin }) => {
   } = useCart();
 
   const { usuario, refrescarPerfil } = useAuth();
+  const { mostrarToast, lanzarConfeti } = useToast();
 
   const distritos = [
     { nombre: 'Jesús María (Tienda Central)', flete: 0.00, distKm: 0.50, lat: -12.07452800, lng: -77.04944800 },
@@ -39,6 +41,7 @@ export const BolsaDrawerWeb = ({ onRequiereLogin }) => {
   const [subiendoVoucher, setSubiendoVoucher] = useState(false);
 
   const [telefonoEmpresa, setTelefonoEmpresa] = useState('+51 956 785 869');
+  const [nombreEmpresa, setNombreEmpresa] = useState('Jesús RC Toys S.A.C.');
   const [solesPorPunto, setSolesPorPunto] = useState(0.05);
   const [usarPuntos, setUsarPuntos] = useState(false);
 
@@ -57,10 +60,11 @@ export const BolsaDrawerWeb = ({ onRequiereLogin }) => {
     }
     if (bolsaAbierta) {
       apiFetch('/empresa/configuracion')
-        .then(res => {
+        .then((res) => {
           if (res.exito && res.datos) {
             if (res.datos.soles_por_punto) setSolesPorPunto(Number(res.datos.soles_por_punto));
             if (res.datos.telefono_contacto) setTelefonoEmpresa(res.datos.telefono_contacto);
+            if (res.datos.razon_social) setNombreEmpresa(res.datos.razon_social);
           }
         })
         .catch(() => {});
@@ -101,7 +105,9 @@ export const BolsaDrawerWeb = ({ onRequiereLogin }) => {
     if (!archivo) return;
 
     if (!archivo.type.startsWith('image/')) {
-      setErrorVenta('Selecciona una imagen válida para el voucher (JPG, PNG o WEBP).');
+      const msg = 'Selecciona una imagen válida para el voucher (JPG, PNG o WEBP).';
+      setErrorVenta(msg);
+      mostrarToast(msg, 'error');
       return;
     }
 
@@ -117,9 +123,12 @@ export const BolsaDrawerWeb = ({ onRequiereLogin }) => {
       });
       if (res.exito && res.datos?.voucher_url) {
         setVoucherUrl(res.datos.voucher_url);
+        mostrarToast('📸 Captura del voucher subida a Cloudinary.', 'exito');
       }
     } catch (err) {
-      setErrorVenta(err.message || 'No se pudo subir la captura del comprobante.');
+      const msg = err.message || 'No se pudo subir la captura del comprobante.';
+      setErrorVenta(msg);
+      mostrarToast(msg, 'error');
     } finally {
       setSubiendoVoucher(false);
       if (e.target) e.target.value = '';
@@ -155,11 +164,16 @@ export const BolsaDrawerWeb = ({ onRequiereLogin }) => {
 
       if (res.exito && res.datos) {
         setDescuentoCupon(Number(res.datos.descuento_soles));
-        setMensajeCupon(`¡Cupón aplicado! Ahorras S/ ${Number(res.datos.descuento_soles).toFixed(2)}`);
+        const txt = `¡Cupón aplicado! Ahorras S/ ${Number(res.datos.descuento_soles).toFixed(2)}`;
+        setMensajeCupon(txt);
+        lanzarConfeti(true);
+        mostrarToast(`🎟️ ${txt}`, 'exito');
       }
     } catch (err) {
       setDescuentoCupon(0);
-      setMensajeCupon(err.message || 'Cupón no válido para esta compra.');
+      const txt = err.message || 'Cupón no válido para esta compra.';
+      setMensajeCupon(txt);
+      mostrarToast(txt, 'error');
     } finally {
       setValidandoCupon(false);
     }
@@ -170,18 +184,24 @@ export const BolsaDrawerWeb = ({ onRequiereLogin }) => {
     if (carrito.length === 0) return;
 
     if (!usuario) {
-      setErrorVenta('Debes iniciar sesión o crear una cuenta en el Club para completar tu pedido.');
+      const msg = 'Debes iniciar sesión o crear una cuenta en el Club para completar tu pedido.';
+      setErrorVenta(msg);
+      mostrarToast(msg, 'aviso');
       if (onRequiereLogin) onRequiereLogin();
       return;
     }
 
     if (!direccionExacta.trim()) {
-      setErrorVenta('Por favor escribe tu dirección exacta de entrega.');
+      const msg = 'Por favor escribe tu dirección exacta de entrega.';
+      setErrorVenta(msg);
+      mostrarToast(msg, 'aviso');
       return;
     }
 
     if (metodoPago !== 'EFECTIVO' && !numeroOperacion.trim()) {
-      setErrorVenta(`Por favor ingresa el número de operación bancaria de tu pago por ${metodoPago}.`);
+      const msg = `Por favor ingresa el número de operación bancaria de tu pago por ${metodoPago}.`;
+      setErrorVenta(msg);
+      mostrarToast(msg, 'aviso');
       return;
     }
 
@@ -199,7 +219,7 @@ export const BolsaDrawerWeb = ({ onRequiereLogin }) => {
         canjear_puntos: puntosACanjear,
         despacho: {
           direccion: `${distritoSeleccionado.nombre}: ${direccionExacta.trim()}`,
-          referencia: referenciaEntrega.trim() || 'Pedido Web Jesús RC Toys',
+          referencia: referenciaEntrega.trim() || `Pedido Web ${nombreEmpresa}`,
           lat: distritoSeleccionado.lat,
           lng: distritoSeleccionado.lng,
           distancia_km: distanciaKmCalculada,
@@ -225,11 +245,15 @@ export const BolsaDrawerWeb = ({ onRequiereLogin }) => {
         setVoucherUrl('');
         setUsarPuntos(false);
         await refrescarPerfil();
+        lanzarConfeti(false);
+        mostrarToast(`🎉 ¡Pedido ${res.datos.codigo_pedido} emitido con éxito!`, 'exito');
       } else {
         throw new Error(res.mensaje || 'Error al procesar el pedido.');
       }
     } catch (err) {
-      setErrorVenta(err.message || 'Error al procesar la compra en el servidor.');
+      const msg = err.message || 'Error al procesar la compra en el servidor.';
+      setErrorVenta(msg);
+      mostrarToast(msg, 'error');
     } finally {
       setProcesando(false);
     }
@@ -247,7 +271,7 @@ export const BolsaDrawerWeb = ({ onRequiereLogin }) => {
               </div>
               <div>
                 <h3 className="font-black text-sm text-slate-900 tracking-tight">Mi Bolsa de Compras</h3>
-                <span className="text-[11px] text-slate-500 font-medium">Jesús RC Toys S.A.C.</span>
+                <span className="text-[11px] text-slate-500 font-medium">{nombreEmpresa}</span>
               </div>
             </div>
             <button

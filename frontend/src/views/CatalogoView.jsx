@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { apiFetch } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
+import { useToast } from '../context/ToastContext';
 import { CatalogoHeroBanner } from '../components/CatalogoHeroBanner';
 import { ModalDetalleJuguete } from '../components/ModalDetalleJuguete';
 import { ModalNuevoJuguete } from '../components/ModalNuevoJuguete';
@@ -26,6 +27,8 @@ function obtenerEmojiCategoria(nombre = '') {
 export const CatalogoView = () => {
   const { usuario } = useAuth();
   const { agregarAlCarrito, setBolsaAbierta } = useCart();
+  const { mostrarToast } = useToast();
+
   const [juguetes, setJuguetes] = useState([]);
   const [todosJuguetes, setTodosJuguetes] = useState([]);
   const [categorias, setCategorias] = useState([]);
@@ -80,7 +83,7 @@ export const CatalogoView = () => {
   const toggleDeseo = async (jugueteId, e) => {
     e.stopPropagation();
     if (!usuario) {
-      alert('Inicia sesión o regístrate en el Club para guardar tus juguetes favoritos.');
+      mostrarToast('Inicia sesión o regístrate en el Club para guardar tus juguetes favoritos.', 'aviso');
       return;
     }
 
@@ -97,9 +100,13 @@ export const CatalogoView = () => {
           else nuevo.delete(jugueteId);
           return nuevo;
         });
+        mostrarToast(
+          res.datos.en_lista ? '❤️ Juguete guardado en tus favoritos' : 'Juguete removido de favoritos',
+          res.datos.en_lista ? 'exito' : 'info'
+        );
       }
     } catch (err) {
-      alert(err.message || 'Inicia sesión para guardar favoritos.');
+      mostrarToast(err.message || 'Inicia sesión para guardar favoritos.', 'error');
     }
   };
 
@@ -140,6 +147,7 @@ export const CatalogoView = () => {
 
   const mostrarExitoTemporal = (texto) => {
     setMensajeExito(texto);
+    mostrarToast(texto, 'exito');
     cargarJuguetes(categoriaSeleccionada, busqueda, marcaSeleccionada, soloDestacados, true);
     setTimeout(() => setMensajeExito(''), 5500);
   };
@@ -434,7 +442,11 @@ export const CatalogoView = () => {
                     </button>
 
                     <button
-                      onClick={() => { agregarAlCarrito(j, 1); setBolsaAbierta(true); }}
+                      onClick={() => {
+                        agregarAlCarrito(j, 1);
+                        setBolsaAbierta(true);
+                        mostrarToast(`🛍️ "${j.nombre}" agregado a tu bolsa`, 'exito');
+                      }}
                       disabled={j.stock_actual <= 0}
                       className="py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition flex items-center justify-center space-x-1.5 shadow-md shadow-rose-600/30 disabled:opacity-50 cursor-pointer"
                     >

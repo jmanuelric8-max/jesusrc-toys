@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
+import { ToastProvider } from './context/ToastContext';
 import { CartProvider, useCart } from './context/CartContext';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
@@ -50,17 +51,17 @@ function AppContent({ vistaActual, setVistaActual, loginModalAbierto, setLoginMo
   return (
     <div className="min-h-screen flex flex-col justify-between transition-colors duration-200">
       <div>
-        <Navbar 
-          vistaActual={vistaActual} 
+        <Navbar
+          vistaActual={vistaActual}
           setVistaActual={(vista) => {
             if (vista === 'login') {
               setLoginModalAbierto(true);
             } else {
               setVistaActual(vista);
             }
-          }} 
+          }}
         />
-        
+
         <main className="max-w-[1650px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
           {vistaActual === 'catalogo' && <CatalogoView />}
           {vistaActual === 'mis-pedidos' && usuario && <MisPedidosView setVistaActual={setVistaActual} />}
@@ -114,16 +115,18 @@ export default function App() {
 
   return (
     <ThemeProvider>
-      <AuthProvider>
-        <CartProvider>
-          <AppContent
-            vistaActual={vistaActual}
-            setVistaActual={setVistaActual}
-            loginModalAbierto={loginModalAbierto}
-            setLoginModalAbierto={setLoginModalAbierto}
-          />
-        </CartProvider>
-      </AuthProvider>
+      <ToastProvider>
+        <AuthProvider>
+          <CartProvider>
+            <AppContent
+              vistaActual={vistaActual}
+              setVistaActual={setVistaActual}
+              loginModalAbierto={loginModalAbierto}
+              setLoginModalAbierto={setLoginModalAbierto}
+            />
+          </CartProvider>
+        </AuthProvider>
+      </ToastProvider>
     </ThemeProvider>
   );
 }
