@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { useTheme } from '../context/ThemeContext';
+import { useTheme, ESTILOS_DECORACION } from '../context/ThemeContext';
 import { useCart } from '../context/CartContext';
 import { apiFetch } from '../services/api';
 import { estaSilenciado, alternarSilencio, sonidoPop } from '../utils/soundEffects';
@@ -13,7 +13,7 @@ import {
 
 export const Navbar = ({ vistaActual, setVistaActual, onAbrirSpotlight }) => {
   const { usuario, cerrarSesion } = useAuth();
-  const { esOscuro, toggleTema } = useTheme();
+  const { esOscuro, toggleTema, estiloId, setEstiloId } = useTheme();
   const { totalItems, setBolsaAbierta } = useCart();
 
   const [empresa, setEmpresa] = useState({ nombre_comercial: 'Jesús RC Toys' });
@@ -144,14 +144,17 @@ export const Navbar = ({ vistaActual, setVistaActual, onAbrirSpotlight }) => {
 
   return (
     <header className="bg-slate-950/95 backdrop-blur-md text-white sticky top-0 z-50 shadow-xl border-b border-slate-800/80">
-      <div className="max-w-[1650px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-[72px] gap-2">
+      <div className="max-w-[1650px] mx-auto px-3 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-[68px] sm:h-[72px] gap-2">
           
           {/* Logo Dinámico + Botón Menú Móvil */}
-          <div className="flex items-center space-x-2.5 shrink-0">
+          <div className="flex items-center space-x-2 sm:space-x-2.5 shrink-0">
             <button
               type="button"
-              onClick={() => setMenuMovilAbierto((prev) => !prev)}
+              onClick={() => {
+                setNotificacionesAbierto(false);
+                setMenuMovilAbierto((prev) => !prev);
+              }}
               className="lg:hidden p-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 cursor-pointer"
               title="Abrir menú"
             >
@@ -162,7 +165,7 @@ export const Navbar = ({ vistaActual, setVistaActual, onAbrirSpotlight }) => {
               className="flex items-center space-x-2.5 cursor-pointer group"
               onClick={() => navegar('catalogo')}
             >
-              <div className="w-10 h-10 rounded-2xl bg-rose-600 flex items-center justify-center font-black text-base tracking-wider shadow-lg shadow-rose-600/30 border border-white/20 group-hover:scale-105 transition duration-300">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-rose-600 flex items-center justify-center font-black text-sm sm:text-base tracking-wider shadow-lg shadow-rose-600/30 border border-white/20 group-hover:scale-105 transition duration-300">
                 {inicialesLogo}
               </div>
               <div className="hidden sm:block">
@@ -317,12 +320,12 @@ export const Navbar = ({ vistaActual, setVistaActual, onAbrirSpotlight }) => {
             )}
           </nav>
 
-          {/* Herramientas Derecha */}
+          {/* Herramientas Derecha (compacto en móvil para evitar desbordes) */}
           <div className="flex items-center space-x-1.5 shrink-0">
             <button
               type="button"
               onClick={onAbrirSpotlight}
-              className="flex items-center space-x-1.5 px-2.5 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white transition border border-slate-800 text-xs font-bold cursor-pointer"
+              className="flex items-center space-x-1.5 p-2 sm:px-2.5 sm:py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white transition border border-slate-800 text-xs font-bold cursor-pointer"
               title="Buscador rápido (Ctrl + K)"
             >
               <Search className="w-4 h-4 text-rose-400" />
@@ -331,10 +334,11 @@ export const Navbar = ({ vistaActual, setVistaActual, onAbrirSpotlight }) => {
               </span>
             </button>
 
+            {/* En móvil se accede a Sonido, Decorar y Tema desde el menú hamburguesa para no saturar */}
             <button
               type="button"
               onClick={handleToggleSonido}
-              className="p-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white transition border border-slate-800 cursor-pointer"
+              className="hidden md:inline-flex p-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white transition border border-slate-800 cursor-pointer"
               title={silenciado ? 'Activar efectos de sonido' : 'Silenciar efectos de sonido'}
             >
               {silenciado ? (
@@ -349,7 +353,7 @@ export const Navbar = ({ vistaActual, setVistaActual, onAbrirSpotlight }) => {
                 sonidoPop();
                 setBolsaAbierta(true);
               }}
-              className="p-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white transition border border-slate-800 relative cursor-pointer"
+              className="p-2 sm:p-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white transition border border-slate-800 relative cursor-pointer"
               title="Abrir Mi Bolsa de Compras"
             >
               <ShoppingBag className="w-4 h-4 text-rose-400" />
@@ -360,14 +364,16 @@ export const Navbar = ({ vistaActual, setVistaActual, onAbrirSpotlight }) => {
               )}
             </button>
 
-            <SelectorEstiloMenu />
+            <div className="hidden md:block">
+              <SelectorEstiloMenu />
+            </div>
 
             <button
               onClick={() => {
                 sonidoPop();
                 toggleTema();
               }}
-              className="p-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-amber-400 transition border border-slate-800 cursor-pointer"
+              className="hidden md:inline-flex p-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-amber-400 transition border border-slate-800 cursor-pointer"
               title={esOscuro ? 'Cambiar a Modo Claro' : 'Cambiar a Modo Oscuro'}
             >
               {esOscuro ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4 text-slate-300" />}
@@ -379,9 +385,10 @@ export const Navbar = ({ vistaActual, setVistaActual, onAbrirSpotlight }) => {
                   onClick={() => {
                     sonidoPop();
                     setMenuAbierto(null);
+                    setMenuMovilAbierto(false);
                     setNotificacionesAbierto(!notificacionesAbierto);
                   }}
-                  className="p-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white transition border border-slate-800 relative cursor-pointer"
+                  className="p-2 sm:p-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white transition border border-slate-800 relative cursor-pointer"
                   title="Centro de Alertas"
                 >
                   <Bell className="w-4 h-4" />
@@ -395,7 +402,7 @@ export const Navbar = ({ vistaActual, setVistaActual, onAbrirSpotlight }) => {
                 {notificacionesAbierto && (
                   <>
                     <div className="fixed inset-0 z-40" onClick={() => setNotificacionesAbierto(false)} />
-                    <div className="absolute right-0 mt-3 w-80 bg-white rounded-3xl shadow-2xl border border-slate-100 p-4 text-slate-900 z-50 space-y-2 text-xs">
+                    <div className="fixed inset-x-3 top-[74px] sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-3 sm:w-80 bg-white rounded-3xl shadow-2xl border border-slate-100 p-4 text-slate-900 z-50 space-y-2 text-xs">
                       <div className="flex items-center justify-between border-b pb-2">
                         <span className="font-extrabold">🔔 Centro de Alertas</span>
                         <span className="text-[10px] font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-md">
@@ -434,7 +441,7 @@ export const Navbar = ({ vistaActual, setVistaActual, onAbrirSpotlight }) => {
             )}
 
             {usuario ? (
-              <div className="flex items-center space-x-2 bg-slate-900/90 border border-slate-800 p-1.5 pr-2 rounded-2xl">
+              <div className="flex items-center space-x-1.5 sm:space-x-2 bg-slate-900/90 border border-slate-800 p-1 sm:p-1.5 sm:pr-2 rounded-2xl">
                 <div
                   onClick={() => navegar('perfil')}
                   className="w-8 h-8 rounded-xl flex items-center justify-center border border-rose-500 cursor-pointer hover:scale-105 transition bg-rose-600 overflow-hidden shrink-0"
@@ -465,10 +472,10 @@ export const Navbar = ({ vistaActual, setVistaActual, onAbrirSpotlight }) => {
             ) : (
               <button
                 onClick={() => navegar('login')}
-                className="flex items-center space-x-1.5 bg-rose-600 hover:bg-rose-700 text-white px-3.5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition shadow-lg shadow-rose-600/30 cursor-pointer"
+                className="flex items-center space-x-1.5 bg-rose-600 hover:bg-rose-700 text-white px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition shadow-lg shadow-rose-600/30 cursor-pointer"
               >
                 <User className="w-4 h-4" />
-                <span>Ingresar</span>
+                <span className="hidden sm:inline">Ingresar</span>
               </button>
             )}
           </div>
@@ -477,7 +484,7 @@ export const Navbar = ({ vistaActual, setVistaActual, onAbrirSpotlight }) => {
 
         {/* Menú desplegable en móviles/tablets (< lg) */}
         {menuMovilAbierto && (
-          <div className="lg:hidden pb-4 pt-2 border-t border-slate-800 space-y-2 animate-in fade-in">
+          <div className="lg:hidden pb-4 pt-3 border-t border-slate-800 space-y-3 animate-in fade-in max-h-[calc(100dvh-76px)] overflow-y-auto">
             <div className="flex flex-wrap gap-1.5">
               <button onClick={() => navegar('catalogo')} className={claseBotonNav(vistaActual === 'catalogo')}>
                 <span>🧸 Catálogo</span>
@@ -510,6 +517,11 @@ export const Navbar = ({ vistaActual, setVistaActual, onAbrirSpotlight }) => {
                   </button>
                 </>
               )}
+              {esCajero && (
+                <button onClick={() => navegar('clientes')} className={claseBotonNav(vistaActual === 'clientes')}>
+                  <span>👥 Clientes Club</span>
+                </button>
+              )}
               {(esAdmin || esAlmacenero) && itemsAlmacen.map((it) => (
                 <button key={it.id} onClick={() => navegar(it.id)} className={claseBotonNav(vistaActual === it.id)}>
                   <span>{it.label}</span>
@@ -525,11 +537,61 @@ export const Navbar = ({ vistaActual, setVistaActual, onAbrirSpotlight }) => {
                   <span>💬 Chat {chatNoLeidos > 0 ? `(${chatNoLeidos})` : ''}</span>
                 </button>
               )}
+              {usuario && !esAdmin && (
+                <button onClick={() => navegar('sesiones')} className={claseBotonNav(vistaActual === 'sesiones')}>
+                  <span>📱 Dispositivos</span>
+                </button>
+              )}
               {!esAdmin && (
                 <button onClick={() => navegar('reclamaciones')} className={claseBotonNav(vistaActual === 'reclamaciones')}>
                   <span>📖 Reclamos</span>
                 </button>
               )}
+            </div>
+
+            {/* Preferencias rápidas en móvil (< md) */}
+            <div className="md:hidden pt-3 border-t border-slate-800 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={handleToggleSonido}
+                  className="flex-1 py-2 px-3 rounded-xl bg-slate-900 border border-slate-800 text-xs font-bold flex items-center justify-center space-x-1.5 cursor-pointer"
+                >
+                  {silenciado ? <VolumeX className="w-4 h-4 text-slate-400" /> : <Volume2 className="w-4 h-4 text-rose-400" />}
+                  <span>{silenciado ? 'Sonido Off' : 'Sonido On'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    sonidoPop();
+                    toggleTema();
+                  }}
+                  className="flex-1 py-2 px-3 rounded-xl bg-slate-900 border border-slate-800 text-xs font-bold flex items-center justify-center space-x-1.5 cursor-pointer"
+                >
+                  {esOscuro ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-slate-300" />}
+                  <span>{esOscuro ? 'Modo Claro' : 'Modo Oscuro'}</span>
+                </button>
+              </div>
+
+              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                <span className="text-[10px] font-bold text-slate-400 uppercase shrink-0">Tema:</span>
+                {ESTILOS_DECORACION.map((est) => (
+                  <button
+                    key={est.id}
+                    type="button"
+                    onClick={() => setEstiloId(est.id)}
+                    className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold flex items-center space-x-1.5 shrink-0 border cursor-pointer ${
+                      estiloId === est.id
+                        ? 'bg-rose-600 text-white border-rose-500'
+                        : 'bg-slate-900 text-slate-300 border-slate-800'
+                    }`}
+                  >
+                    <span>{est.emoji}</span>
+                    <span>{est.nombre.split(' ')[0]}</span>
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         )}

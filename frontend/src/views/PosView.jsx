@@ -73,7 +73,6 @@ export const PosView = () => {
 
     reproducirBip();
 
-    // 1. ¿Es el código QR de una Tarjeta VIP 3D? (Formato: DOC|CODIGO|NIVEL)
     if (codigo.includes('|')) {
       const partes = codigo.split('|');
       const doc = partes[0].trim();
@@ -90,7 +89,6 @@ export const PosView = () => {
       } catch {}
     }
 
-    // 2. ¿Es el código de barras o SKU de un producto?
     const producto = catalogo.find(
       (j) => j.codigo_barras === codigo || j.codigo_sku.toUpperCase() === codigo.toUpperCase()
     );
@@ -101,7 +99,6 @@ export const PosView = () => {
       return;
     }
 
-    // 3. Si tiene 8 dígitos numéricos, buscar si es un DNI de cliente
     if (/^[0-9]{8}$/.test(codigo)) {
       try {
         const res = await apiFetch(`/clientes/buscar-documento?doc=${codigo}`);
@@ -332,28 +329,28 @@ export const PosView = () => {
   return (
     <div className="space-y-6">
       {/* Barra de Entrada de Código de Barras y Cámara */}
-      <div className="bg-slate-900 text-white p-6 rounded-3xl shadow-xl flex flex-col md:flex-row items-center justify-between gap-4">
+      <div className="bg-slate-900 text-white p-4 sm:p-6 rounded-3xl shadow-xl flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
         <div className="flex items-center space-x-3">
-          <div className="p-3 bg-rose-600 rounded-2xl shadow-lg shadow-rose-600/30">
+          <div className="p-3 bg-rose-600 rounded-2xl shadow-lg shadow-rose-600/30 shrink-0">
             <Barcode className="w-6 h-6" />
           </div>
           <div>
-            <h2 className="text-lg font-black tracking-tight">Terminal Punto de Venta (POS)</h2>
+            <h2 className="text-base sm:text-lg font-black tracking-tight">Terminal Punto de Venta (POS)</h2>
             <p className="text-xs text-slate-400">Escaneo óptico por lector láser, teclado o cámara web</p>
           </div>
         </div>
 
-        <div className="flex items-center space-x-2 w-full md:w-auto">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto">
           <form onSubmit={agregarPorCodigoManual} className="flex-1 md:w-80 flex space-x-2">
             <input
               type="text"
               placeholder="Escanear código de barras o SKU..."
               value={codigoBarras}
               onChange={(e) => setCodigoBarras(e.target.value)}
-              className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white placeholder-slate-400 font-mono"
+              className="flex-1 min-w-0 px-3.5 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white placeholder-slate-400 font-mono"
               autoFocus
             />
-            <button type="submit" className="px-4 py-2.5 bg-rose-600 hover:bg-rose-700 rounded-xl text-xs font-bold transition cursor-pointer">
+            <button type="submit" className="px-4 py-2.5 bg-rose-600 hover:bg-rose-700 rounded-xl text-xs font-bold transition cursor-pointer shrink-0">
               Agregar
             </button>
           </form>
@@ -361,19 +358,19 @@ export const PosView = () => {
           <button
             type="button"
             onClick={() => setModalCamaraAbierto(true)}
-            className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition flex items-center space-x-1.5 shrink-0 shadow-md cursor-pointer"
+            className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition flex items-center justify-center space-x-1.5 shrink-0 shadow-md cursor-pointer"
           >
             <Camera className="w-4 h-4" />
-            <span className="hidden sm:inline">Escanear con Cámara</span>
+            <span>Escanear con Cámara</span>
           </button>
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Catálogo Rápido */}
-        <div className="lg:col-span-2 bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+        <div className="lg:col-span-2 bg-white rounded-3xl p-4 sm:p-6 border border-slate-200 shadow-sm space-y-4">
           <h3 className="font-extrabold text-sm text-slate-800">Selección Rápida de Catálogo</h3>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 max-h-[500px] overflow-y-auto pr-2">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 max-h-[360px] lg:max-h-[500px] overflow-y-auto pr-1 sm:pr-2">
             {catalogo.map((j) => (
               <div
                 key={j.id}
@@ -386,7 +383,7 @@ export const PosView = () => {
                 <div>
                   <div className="text-[10px] font-bold text-rose-600 uppercase tracking-wider">{j.marca}</div>
                   <div className="text-xs font-bold text-slate-800 line-clamp-1">{j.nombre}</div>
-                  <div className="text-xs font-black text-slate-900 mt-1">S/ {Number(j.precio_oferta || j.precio_venta).toFixed(2)}</div>
+                  <div className="text-xs font-black text-slate-900 font-mono mt-1">S/ {Number(j.precio_oferta || j.precio_venta).toFixed(2)}</div>
                   <div className="text-[10px] text-slate-400 mt-0.5">Stock: {j.stock_actual} un.</div>
                 </div>
               </div>
@@ -395,7 +392,7 @@ export const PosView = () => {
         </div>
 
         {/* Panel de Cobro y Facturación */}
-        <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-5 flex flex-col justify-between">
+        <div className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-5 flex flex-col justify-between">
           <div className="space-y-4">
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">Vincular Cliente (DNI / QR VIP)</label>
@@ -405,23 +402,23 @@ export const PosView = () => {
                   placeholder="Ej: 72345678"
                   value={dniBusqueda}
                   onChange={(e) => { setDniBusqueda(e.target.value); setClienteNoEncontrado(false); }}
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono"
+                  className="flex-1 min-w-0 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono"
                 />
-                <button type="submit" className="px-3 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold cursor-pointer">
+                <button type="submit" className="px-3 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold cursor-pointer shrink-0">
                   <Search className="w-4 h-4" />
                 </button>
               </form>
 
               {cliente && (
                 <div className="mt-2 p-2.5 bg-rose-50 border border-rose-200 rounded-xl text-xs flex items-center justify-between animate-in fade-in">
-                  <div>
-                    <span className="font-bold text-slate-900 block">{cliente.nombres} {cliente.apellidos}</span>
+                  <div className="min-w-0 pr-2">
+                    <span className="font-bold text-slate-900 block truncate">{cliente.nombres} {cliente.apellidos}</span>
                     <span className="text-rose-600 font-extrabold text-[11px]">Puntos Club: {cliente.puntos_club} pts</span>
                   </div>
                   <button
                     type="button"
                     onClick={() => setUsarPuntos(!usarPuntos)}
-                    className={`px-2 py-1 rounded-lg text-[10px] font-bold transition cursor-pointer ${usarPuntos ? 'bg-rose-600 text-white' : 'bg-white text-slate-700 border'}`}
+                    className={`px-2 py-1 rounded-lg text-[10px] font-bold transition cursor-pointer shrink-0 ${usarPuntos ? 'bg-rose-600 text-white' : 'bg-white text-slate-700 border'}`}
                   >
                     {usarPuntos ? 'Canjeando' : 'Canjear'}
                   </button>
@@ -449,11 +446,11 @@ export const PosView = () => {
               ) : (
                 carrito.map((item) => (
                   <div key={item.id} className="flex items-center justify-between text-xs bg-white p-2 rounded-xl shadow-xs border border-slate-100">
-                    <div className="flex-1 pr-2">
+                    <div className="flex-1 pr-2 min-w-0">
                       <div className="font-bold text-slate-800 line-clamp-1">{item.nombre}</div>
-                      <div className="text-slate-400 text-[11px]">S/ {Number(item.precio_oferta || item.precio_venta).toFixed(2)} c/u</div>
+                      <div className="text-slate-400 text-[11px] font-mono">S/ {Number(item.precio_oferta || item.precio_venta).toFixed(2)} c/u</div>
                     </div>
-                    <div className="flex items-center space-x-1.5">
+                    <div className="flex items-center space-x-1.5 shrink-0">
                       <button onClick={() => modificarCantidad(item.id, -1)} className="p-1 hover:bg-slate-100 rounded cursor-pointer"><Minus className="w-3 h-3 text-slate-600" /></button>
                       <span className="font-bold w-4 text-center">{item.cantidad}</span>
                       <button onClick={() => modificarCantidad(item.id, 1)} className="p-1 hover:bg-slate-100 rounded cursor-pointer"><Plus className="w-3 h-3 text-slate-600" /></button>
@@ -481,7 +478,7 @@ export const PosView = () => {
 
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">Método de Pago</label>
-              <div className="grid grid-cols-4 gap-1">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-1">
                 {[
                   { id: 'EFECTIVO', icon: Banknote },
                   { id: 'TARJETA_POS', icon: CreditCard },
@@ -509,10 +506,10 @@ export const PosView = () => {
                   placeholder="0.00"
                   value={montoRecibido}
                   onChange={(e) => setMontoRecibido(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900"
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 font-mono"
                 />
                 {vuelto > 0 && (
-                  <div className="mt-1 text-xs font-black text-emerald-600">
+                  <div className="mt-1 text-xs font-black text-emerald-600 font-mono">
                     Vuelto a Entregar: S/ {vuelto.toFixed(2)}
                   </div>
                 )}
@@ -534,23 +531,23 @@ export const PosView = () => {
           <div className="border-t border-slate-200 pt-4 space-y-2">
             <div className="flex justify-between text-xs text-slate-500">
               <span>Subtotal:</span>
-              <span>S/ {subtotalVenta.toFixed(2)}</span>
+              <span className="font-mono">S/ {subtotalVenta.toFixed(2)}</span>
             </div>
             {descuentoCupon > 0 && (
               <div className="flex justify-between text-xs text-rose-600 font-bold">
                 <span>Cupón Descuento:</span>
-                <span>- S/ {descuentoCupon.toFixed(2)}</span>
+                <span className="font-mono">- S/ {descuentoCupon.toFixed(2)}</span>
               </div>
             )}
             {descuentoPuntos > 0 && (
               <div className="flex justify-between text-xs text-rose-600 font-bold">
                 <span>Canje Puntos Club:</span>
-                <span>- S/ {descuentoPuntos.toFixed(2)}</span>
+                <span className="font-mono">- S/ {descuentoPuntos.toFixed(2)}</span>
               </div>
             )}
             <div className="flex justify-between text-base font-black text-slate-900 pt-2 border-t border-dashed">
               <span>TOTAL A COBRAR:</span>
-              <span>S/ {totalPagar.toFixed(2)}</span>
+              <span className="font-mono">S/ {totalPagar.toFixed(2)}</span>
             </div>
 
             <button

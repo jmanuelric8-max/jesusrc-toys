@@ -20,7 +20,6 @@ export const ChatView = () => {
   const [enviando, setEnviando] = useState(false);
   const [errorChat, setErrorChat] = useState('');
 
-  // Detectar si vino con borrador de consulta desde la ficha técnica de un juguete
   useEffect(() => {
     const borrador = sessionStorage.getItem('chat_borrador_mensaje');
     if (borrador) {
@@ -176,7 +175,7 @@ export const ChatView = () => {
         </div>
       )}
 
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden flex h-[680px]">
+      <div className="bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden flex h-[calc(100dvh-132px)] min-h-[460px] max-h-[700px]">
         <div className={`${conversacionActiva ? 'hidden md:flex' : 'flex'} w-full md:w-auto h-full`}>
           <ListaChatsWeb
             conversaciones={conversaciones}
@@ -188,7 +187,7 @@ export const ChatView = () => {
           />
         </div>
 
-        <div className={`${conversacionActiva ? 'flex' : 'hidden md:flex'} flex-1 h-full`}>
+        <div className={`${conversacionActiva ? 'flex' : 'hidden md:flex'} flex-1 h-full min-w-0`}>
           <SalaChatWeb
             conversacion={conversacionActiva}
             mensajes={mensajes}

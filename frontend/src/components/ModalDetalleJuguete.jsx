@@ -120,18 +120,18 @@ export const ModalDetalleJuguete = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in"
       onClick={alCerrar}
     >
       <div
         ref={contenedorModalRef}
         onClick={(e) => e.stopPropagation()}
-        className="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl border border-slate-200 relative space-y-6"
+        className="bg-white rounded-3xl max-w-4xl w-full max-h-[92dvh] overflow-y-auto p-4 sm:p-8 shadow-2xl border border-slate-200 relative space-y-6"
       >
         
         <button
           onClick={alCerrar}
-          className="p-2 text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-100 transition absolute top-5 right-5 z-10 cursor-pointer"
+          className="p-2 text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-100 transition absolute top-4 right-4 sm:top-5 sm:right-5 z-10 cursor-pointer"
         >
           <X className="w-6 h-6" />
         </button>
@@ -142,10 +142,10 @@ export const ModalDetalleJuguete = ({
           </div>
         ) : juguete ? (
           <>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 items-center">
               {/* Foto con Lupa Interactiva HD */}
               <div
-                className="h-80 sm:h-96 bg-slate-50 rounded-3xl overflow-hidden relative border border-slate-200 flex items-center justify-center p-5 cursor-zoom-in"
+                className="h-60 sm:h-80 md:h-96 bg-slate-50 rounded-3xl overflow-hidden relative border border-slate-200 flex items-center justify-center p-4 sm:p-5 cursor-zoom-in"
                 onMouseMove={(e) => {
                   const rect = e.currentTarget.getBoundingClientRect();
                   const x = ((e.clientX - rect.left) / rect.width) * 100;
@@ -163,17 +163,17 @@ export const ModalDetalleJuguete = ({
                     transformOrigin: `${lupa.x}% ${lupa.y}%`
                   }}
                 />
-                <span className="absolute top-4 left-4 bg-slate-900/85 backdrop-blur-md text-white text-xs font-bold px-3 py-1 rounded-xl">
+                <span className="absolute top-3 left-3 sm:top-4 sm:left-4 bg-slate-900/85 backdrop-blur-md text-white text-[11px] sm:text-xs font-bold px-3 py-1 rounded-xl">
                   {juguete.marca}
                 </span>
 
                 {tieneOferta && descuentoPct > 0 && (
-                  <span className="absolute top-4 right-4 bg-rose-600 text-white text-xs font-black px-3 py-1 rounded-xl shadow-md">
+                  <span className="absolute top-3 right-12 sm:top-4 sm:right-4 bg-rose-600 text-white text-[11px] sm:text-xs font-black px-3 py-1 rounded-xl shadow-md">
                     -{descuentoPct}% OFF
                   </span>
                 )}
 
-                <span className="absolute bottom-3 right-3 bg-slate-900/75 backdrop-blur-md text-white text-[10px] font-bold px-2.5 py-1 rounded-xl flex items-center space-x-1 pointer-events-none">
+                <span className="hidden sm:flex absolute bottom-3 right-3 bg-slate-900/75 backdrop-blur-md text-white text-[10px] font-bold px-2.5 py-1 rounded-xl items-center space-x-1 pointer-events-none">
                   <ZoomIn className="w-3.5 h-3.5 text-rose-400" />
                   <span>{lupa.activo ? 'Lupa HD 2.1x' : 'Pasa el mouse para zoom'}</span>
                 </span>
@@ -188,7 +188,7 @@ export const ModalDetalleJuguete = ({
                   <span className="text-[11px] font-mono text-slate-400">• SKU: {juguete.codigo_sku}</span>
                 </div>
 
-                <h2 className="text-2xl font-black text-slate-900 tracking-tight leading-tight">
+                <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight leading-tight">
                   {juguete.nombre}
                 </h2>
 
@@ -213,7 +213,7 @@ export const ModalDetalleJuguete = ({
                   {juguete.descripcion}
                 </p>
 
-                <div className="pt-3 border-t flex items-center justify-between">
+                <div className="pt-3 border-t flex items-center justify-between gap-2">
                   <div>
                     <span className="text-[11px] text-slate-400 font-semibold block">
                       {tieneOferta ? 'Precio Oferta Exclusiva:' : 'Precio Oficial:'}
@@ -233,15 +233,15 @@ export const ModalDetalleJuguete = ({
                   <div className="text-right">
                     <span className="text-[11px] text-slate-400 font-semibold block">Stock Disponible:</span>
                     <span className={`text-xs font-extrabold ${juguete.stock_actual <= juguete.stock_minimo ? 'text-amber-600' : 'text-emerald-600'}`}>
-                      {juguete.stock_actual} unidades en almacén
+                      {juguete.stock_actual} un. en almacén
                     </span>
                   </div>
                 </div>
 
                 {/* Acciones: Cantidad + Comprar + Consultar por Chat */}
                 <div className="pt-2 space-y-2">
-                  <div className="flex items-center space-x-3">
-                    <div className="flex items-center space-x-2 bg-slate-100 p-1.5 rounded-xl border border-slate-200">
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3">
+                    <div className="flex items-center justify-center space-x-3 bg-slate-100 p-1.5 rounded-xl border border-slate-200">
                       <button
                         onClick={() => setCantidad(Math.max(1, cantidad - 1))}
                         className="p-1.5 bg-white hover:bg-slate-200 rounded-lg transition cursor-pointer text-slate-700"
@@ -277,8 +277,8 @@ export const ModalDetalleJuguete = ({
                     onClick={handleConsultarChat}
                     className="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition flex items-center justify-center space-x-2 cursor-pointer shadow-sm"
                   >
-                    <MessageCircle className="w-4 h-4 text-emerald-400" />
-                    <span>Consultar este juguete por Chat con un Asesor</span>
+                    <MessageCircle className="w-4 h-4 text-emerald-400 shrink-0" />
+                    <span>Consultar este juguete por Chat</span>
                   </button>
                 </div>
 
@@ -288,7 +288,7 @@ export const ModalDetalleJuguete = ({
             {juguete.venta_cruzada && juguete.venta_cruzada.length > 0 && (
               <div className="bg-slate-50 p-4 rounded-3xl border border-slate-100 space-y-3">
                 <span className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center space-x-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-rose-600" />
+                  <Sparkles className="w-3.5 h-3.5 text-rose-600 shrink-0" />
                   <span>Productos Frecuentemente Comprados Juntos</span>
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -334,12 +334,12 @@ export const ModalDetalleJuguete = ({
               </div>
 
               {usuario ? (
-                <form onSubmit={handleEnviarResena} className="bg-slate-50 p-5 rounded-3xl border border-slate-100 space-y-3">
+                <form onSubmit={handleEnviarResena} className="bg-slate-50 p-4 sm:p-5 rounded-3xl border border-slate-100 space-y-3">
                   <span className="text-xs font-extrabold text-slate-800 block">
                     ¿Cómo calificarías este juguete? Selecciona tus estrellas:
                   </span>
 
-                  <div className="flex items-center space-x-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <div className="flex space-x-1 cursor-pointer">
                       {[1, 2, 3, 4, 5].map((estrella) => (
                         <button
@@ -378,7 +378,7 @@ export const ModalDetalleJuguete = ({
                     <button
                       type="submit"
                       disabled={enviandoResena || !comentario.trim()}
-                      className="px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition shadow-md shadow-rose-600/20 disabled:opacity-50 flex items-center space-x-2 cursor-pointer"
+                      className="w-full sm:w-auto px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition shadow-md shadow-rose-600/20 disabled:opacity-50 flex items-center justify-center space-x-2 cursor-pointer"
                     >
                       <Send className="w-3.5 h-3.5" />
                       <span>{enviandoResena ? 'Publicando...' : 'Publicar Mi Calificación'}</span>
@@ -400,8 +400,8 @@ export const ModalDetalleJuguete = ({
                 ) : (
                   resenasData.resenas.map((r) => (
                     <div key={r.id} className="p-4 bg-white rounded-2xl border border-slate-200 shadow-xs space-y-1.5">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center space-x-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                           <span className="font-bold text-xs text-slate-900">{r.cliente_nombre}</span>
                           <span className="text-[10px] text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md font-bold flex items-center space-x-1 border border-emerald-200">
                             <ShieldCheck className="w-3 h-3" />

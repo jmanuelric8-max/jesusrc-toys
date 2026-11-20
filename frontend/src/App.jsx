@@ -65,7 +65,7 @@ function AppContent({ vistaActual, setVistaActual, loginModalAbierto, setLoginMo
   }, [usuario, vistaActual, setVistaActual]);
 
   return (
-    <div className="min-h-screen flex flex-col justify-between transition-colors duration-200">
+    <div className="min-h-screen flex flex-col justify-between overflow-x-hidden transition-colors duration-200">
       <div>
         <Navbar
           vistaActual={vistaActual}
@@ -79,7 +79,7 @@ function AppContent({ vistaActual, setVistaActual, loginModalAbierto, setLoginMo
           }}
         />
 
-        <main className="max-w-[1650px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <main className="max-w-[1650px] mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8">
           {vistaActual === 'catalogo' && <CatalogoView setVistaActual={setVistaActual} />}
           {vistaActual === 'mis-pedidos' && usuario && <MisPedidosView setVistaActual={setVistaActual} />}
           {vistaActual === 'club' && usuario && <MiClubView setVistaActual={setVistaActual} />}
@@ -120,6 +120,7 @@ function AppContent({ vistaActual, setVistaActual, loginModalAbierto, setLoginMo
         abierto={jugueteSpotlightId !== null}
         alCerrar={() => setJugueteSpotlightId(null)}
         jugueteId={jugueteSpotlightId}
+        alSeleccionarRelacionado={(nuevoId) => setJugueteSpotlightId(nuevoId)}
         alConsultarEnChat={() => setVistaActual('chat')}
       />
 

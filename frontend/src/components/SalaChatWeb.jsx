@@ -65,20 +65,20 @@ export const SalaChatWeb = ({
   };
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-slate-50/30 overflow-hidden">
+    <div className="flex-1 flex flex-col h-full bg-slate-50/30 overflow-hidden min-w-0">
       
       {/* Cabecera de la Sala Activa */}
-      <div className="p-4 bg-white border-b border-slate-200 flex items-center justify-between shadow-xs shrink-0">
-        <div className="flex items-center space-x-3">
+      <div className="p-3.5 sm:p-4 bg-white border-b border-slate-200 flex items-center justify-between shadow-xs shrink-0 gap-2">
+        <div className="flex items-center space-x-2.5 sm:space-x-3 min-w-0">
           <button
             type="button"
             onClick={alVolver}
-            className="md:hidden p-1.5 text-slate-500 hover:text-slate-800 rounded-lg hover:bg-slate-100 transition mr-1 cursor-pointer"
+            className="md:hidden p-1.5 text-slate-500 hover:text-slate-800 rounded-lg hover:bg-slate-100 transition cursor-pointer shrink-0"
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
 
-          <div className="w-10 h-10 rounded-2xl flex items-center justify-center border border-slate-200 bg-gradient-to-br from-slate-900 to-slate-800 text-white font-black text-xs overflow-hidden shrink-0 shadow-xs">
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl flex items-center justify-center border border-slate-200 bg-gradient-to-br from-slate-900 to-slate-800 text-white font-black text-xs overflow-hidden shrink-0 shadow-xs">
             {tieneFotoReal ? (
               <img
                 src={conversacion.contacto_foto}
@@ -90,20 +90,20 @@ export const SalaChatWeb = ({
             )}
           </div>
 
-          <div>
-            <h4 className="font-extrabold text-xs text-slate-900 leading-tight">
+          <div className="min-w-0">
+            <h4 className="font-extrabold text-xs text-slate-900 leading-tight truncate">
               {esSoporte ? 'Soporte Oficial JJ Toys' : `${conversacion.contacto_nombres} ${conversacion.contacto_apellidos}`}
             </h4>
             <div className="flex items-center space-x-1.5 mt-0.5">
-              <span className="w-2 h-2 rounded-full bg-emerald-500" />
-              <span className="text-[10px] text-emerald-600 font-bold">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+              <span className="text-[10px] text-emerald-600 font-bold truncate">
                 En línea • {conversacion.contacto_rol || 'Cliente'}
               </span>
             </div>
           </div>
         </div>
 
-        <span className={`px-2.5 py-1 rounded-xl text-[10px] font-black uppercase ${
+        <span className={`px-2.5 py-1 rounded-xl text-[10px] font-black uppercase shrink-0 ${
           esSoporte ? 'bg-rose-50 text-rose-600 border border-rose-200' : 'bg-slate-100 text-slate-700'
         }`}>
           {esSoporte ? 'Oficial Tienda' : conversacion.contacto_nivel || 'Club'}
@@ -113,7 +113,7 @@ export const SalaChatWeb = ({
       {/* Bandeja de Mensajes Deslizable */}
       <div
         ref={contenedorMensajesRef}
-        className="flex-1 p-6 overflow-y-auto space-y-3"
+        className="flex-1 p-4 sm:p-6 overflow-y-auto space-y-3"
       >
         {mensajes.length === 0 ? (
           <div className="text-center py-12 text-slate-400 text-xs">
@@ -133,7 +133,7 @@ export const SalaChatWeb = ({
                 </div>
 
                 <div
-                  className={`max-w-md p-3.5 rounded-2xl text-xs leading-relaxed shadow-xs ${
+                  className={`max-w-[85%] sm:max-w-md p-3.5 rounded-2xl text-xs leading-relaxed shadow-xs break-words ${
                     esMio
                       ? 'bg-rose-600 text-white rounded-tr-xs'
                       : 'bg-white text-slate-900 border border-slate-200 rounded-tl-xs'
@@ -155,7 +155,7 @@ export const SalaChatWeb = ({
       </div>
 
       {/* Barra de Respuestas Rápidas (Quick Replies) */}
-      <div className="px-3.5 pt-2 bg-white border-t border-slate-100 flex items-center space-x-2 overflow-x-auto">
+      <div className="px-3.5 pt-2 bg-white border-t border-slate-100 flex items-center space-x-2 overflow-x-auto no-scrollbar">
         <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 flex items-center space-x-1 shrink-0">
           <Sparkles className="w-3 h-3 text-rose-500" />
           <span>Rápidas:</span>
@@ -173,18 +173,18 @@ export const SalaChatWeb = ({
       </div>
 
       {/* Input de Mensaje y Envío */}
-      <form onSubmit={alEnviar} className="p-3.5 bg-white flex items-center space-x-2 shrink-0">
+      <form onSubmit={alEnviar} className="p-3 sm:p-3.5 bg-white flex items-center space-x-2 shrink-0">
         <input
           type="text"
-          placeholder="Escribe un mensaje privado o elige una plantilla..."
+          placeholder="Escribe un mensaje privado..."
           value={nuevoMensaje}
           onChange={(e) => setNuevoMensaje(e.target.value)}
-          className="flex-1 px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:bg-white transition"
+          className="flex-1 min-w-0 px-3.5 sm:px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:bg-white transition"
         />
         <button
           type="submit"
           disabled={enviando || !nuevoMensaje.trim()}
-          className="px-5 py-3 bg-rose-600 hover:bg-rose-700 text-white rounded-2xl text-xs font-bold transition shadow-md shadow-rose-600/30 disabled:opacity-50 flex items-center space-x-1.5 cursor-pointer"
+          className="px-4 sm:px-5 py-3 bg-rose-600 hover:bg-rose-700 text-white rounded-2xl text-xs font-bold transition shadow-md shadow-rose-600/30 disabled:opacity-50 flex items-center space-x-1.5 cursor-pointer shrink-0"
         >
           <Send className="w-4 h-4" />
           <span className="hidden sm:inline">Enviar</span>

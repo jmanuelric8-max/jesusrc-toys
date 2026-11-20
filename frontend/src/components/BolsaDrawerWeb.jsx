@@ -317,10 +317,10 @@ export const BolsaDrawerWeb = ({ onRequiereLogin }) => {
 
   return (
     <div className="fixed inset-0 z-50 overflow-hidden bg-slate-950/70 backdrop-blur-xs animate-in fade-in">
-      <div className="absolute inset-y-0 right-0 max-w-full flex pl-10">
-        <div className="w-screen max-w-md bg-white shadow-2xl flex flex-col justify-between">
+      <div className="absolute inset-y-0 right-0 max-w-full flex pl-4 sm:pl-10">
+        <div className="w-screen max-w-md h-[100dvh] bg-white shadow-2xl flex flex-col justify-between">
           
-          <div className="p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+          <div className="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50 shrink-0">
             <div className="flex items-center space-x-2.5">
               <div className="p-2 bg-rose-600 text-white rounded-xl">
                 <ShoppingBag className="w-5 h-5" />
@@ -338,7 +338,7 @@ export const BolsaDrawerWeb = ({ onRequiereLogin }) => {
             </button>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-5 space-y-5">
+          <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5">
             {pedidoCompletado ? (
               <div className="p-6 bg-emerald-50 rounded-3xl border border-emerald-200 text-center space-y-3">
                 <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto" />
@@ -471,7 +471,7 @@ export const BolsaDrawerWeb = ({ onRequiereLogin }) => {
           </div>
 
           {!pedidoCompletado && carrito.length > 0 && (
-            <div className="p-5 border-t border-slate-200 bg-white space-y-3">
+            <div className="p-4 sm:p-5 border-t border-slate-200 bg-white space-y-3 shrink-0">
               <div className="space-y-1 text-xs">
                 <div className="flex justify-between text-slate-500">
                   <span>Subtotal productos:</span>

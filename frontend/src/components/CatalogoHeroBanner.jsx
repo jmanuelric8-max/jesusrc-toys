@@ -39,7 +39,7 @@ export const CatalogoHeroBanner = ({ puedeEditarCatalogo, onNuevoProductoClick }
 
   return (
     <div
-      className="text-white rounded-3xl px-7 py-7 sm:px-10 sm:py-8 shadow-xl border border-white/10 relative overflow-hidden transition-all duration-500 flex flex-col md:flex-row items-start md:items-center justify-between gap-5"
+      className="text-white rounded-3xl p-5 sm:px-10 sm:py-8 shadow-xl border border-white/10 relative overflow-hidden transition-all duration-500 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 sm:gap-5"
       style={{
         background: `linear-gradient(120deg, #090D1A 10%, ${estiloActual.hex1}CC 65%, ${estiloActual.hex2} 100%)`
       }}
@@ -55,11 +55,11 @@ export const CatalogoHeroBanner = ({ puedeEditarCatalogo, onNuevoProductoClick }
       </div>
 
       <div className="relative z-10 max-w-2xl space-y-2">
-        <span className="inline-flex items-center space-x-2 bg-white/15 backdrop-blur-md text-white border border-white/25 px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider shadow-sm">
+        <span className="inline-flex items-center space-x-2 bg-white/15 backdrop-blur-md text-white border border-white/25 px-3 py-1 rounded-full text-[10px] sm:text-[11px] font-black uppercase tracking-wider shadow-sm">
           <IconoBanner className="w-3.5 h-3.5 text-amber-300" />
           <span>{banner.tag}</span>
         </span>
-        <h1 className="text-2xl sm:text-3xl font-black tracking-tight leading-tight drop-shadow-sm">
+        <h1 className="text-xl sm:text-3xl font-black tracking-tight leading-tight drop-shadow-sm">
           {banner.titulo}
         </h1>
         <p className="text-white/85 text-xs sm:text-sm leading-relaxed">
@@ -80,7 +80,7 @@ export const CatalogoHeroBanner = ({ puedeEditarCatalogo, onNuevoProductoClick }
         </div>
       </div>
 
-      <div className="flex items-center space-x-2.5 z-10 shrink-0">
+      <div className="flex flex-wrap items-center gap-2.5 z-10 shrink-0 w-full md:w-auto">
         <button
           type="button"
           onClick={() => setBannerActual((prev) => (prev - 1 + banners.length) % banners.length)}
@@ -101,7 +101,7 @@ export const CatalogoHeroBanner = ({ puedeEditarCatalogo, onNuevoProductoClick }
           <button
             type="button"
             onClick={onNuevoProductoClick}
-            className="px-4 py-2.5 bg-white text-slate-900 hover:bg-slate-100 rounded-2xl text-xs font-black uppercase tracking-wider transition shadow-xl flex items-center space-x-2 shrink-0 ml-1 cursor-pointer"
+            className="px-4 py-2.5 bg-white text-slate-900 hover:bg-slate-100 rounded-2xl text-xs font-black uppercase tracking-wider transition shadow-xl flex items-center space-x-2 shrink-0 ml-auto md:ml-1 cursor-pointer"
           >
             <PackagePlus className="w-4 h-4 text-rose-600" />
             <span>Nuevo Producto</span>

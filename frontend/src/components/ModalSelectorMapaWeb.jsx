@@ -83,7 +83,6 @@ export const ModalSelectorMapaWeb = ({
       subdomains: ['mt0', 'mt1', 'mt2', 'mt3']
     }).addTo(mapa);
 
-    // Pin de Tienda Central
     const iconoTienda = L.divIcon({
       className: 'tienda-pin-web',
       html: `<div style="background:#0F172A;color:#fff;padding:4px 8px;border-radius:10px;font-size:10px;font-weight:800;border:2px solid #E11D48;white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,0.35);">🏪 Tienda Central</div>`,
@@ -92,7 +91,6 @@ export const ModalSelectorMapaWeb = ({
     });
     L.marker([latTienda, lngTienda], { icon: iconoTienda }).addTo(mapa);
 
-    // Pin arrastrable del cliente
     const iconoCliente = L.divIcon({
       className: 'cliente-pin-web',
       html: `
@@ -179,20 +177,20 @@ export const ModalSelectorMapaWeb = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in">
-      <div className="bg-white rounded-3xl max-w-3xl w-full overflow-hidden shadow-2xl border border-slate-200 flex flex-col max-h-[92vh]">
+    <div className="fixed inset-0 z-[60] flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in">
+      <div className="bg-white rounded-3xl max-w-3xl w-full overflow-hidden shadow-2xl border border-slate-200 flex flex-col max-h-[92dvh]">
         
         {/* Cabecera + Buscador estilo Google Maps */}
-        <div className="bg-slate-900 text-white p-4 space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-2">
-              <Navigation className="w-5 h-5 text-rose-400" />
-              <h3 className="font-black text-sm tracking-tight">Elige tu Ubicación Exacta en el Mapa</h3>
+        <div className="bg-slate-900 text-white p-3.5 sm:p-4 space-y-3 shrink-0">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center space-x-2 min-w-0">
+              <Navigation className="w-5 h-5 text-rose-400 shrink-0" />
+              <h3 className="font-black text-xs sm:text-sm tracking-tight truncate">Elige tu Ubicación Exacta en el Mapa</h3>
             </div>
             <button
               type="button"
               onClick={alCerrar}
-              className="p-1.5 text-slate-400 hover:text-white rounded-full hover:bg-slate-800 transition cursor-pointer"
+              className="p-1.5 text-slate-400 hover:text-white rounded-full hover:bg-slate-800 transition cursor-pointer shrink-0"
             >
               <X className="w-5 h-5" />
             </button>
@@ -201,25 +199,25 @@ export const ModalSelectorMapaWeb = ({
           <form onSubmit={handleBuscar} className="flex space-x-2">
             <input
               type="text"
-              placeholder="Buscar calle, av., centro comercial o distrito..."
+              placeholder="Buscar calle, av. o distrito..."
               value={consulta}
               onChange={(e) => setConsulta(e.target.value)}
-              className="flex-1 px-3.5 py-2.5 bg-white text-slate-900 rounded-xl text-xs font-semibold placeholder-slate-400"
+              className="flex-1 min-w-0 px-3.5 py-2.5 bg-white text-slate-900 rounded-xl text-xs font-semibold placeholder-slate-400"
             />
             <button
               type="submit"
               disabled={buscando || !consulta.trim()}
-              className="px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold flex items-center space-x-1.5 transition disabled:opacity-50 cursor-pointer"
+              className="px-3.5 sm:px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold flex items-center space-x-1.5 transition disabled:opacity-50 cursor-pointer shrink-0"
             >
               <Search className="w-4 h-4" />
-              <span>{buscando ? '...' : 'Buscar'}</span>
+              <span className="hidden sm:inline">{buscando ? '...' : 'Buscar'}</span>
             </button>
           </form>
         </div>
 
         {/* Lista de Sugerencias */}
         {sugerencias.length > 0 && (
-          <div className="max-h-44 overflow-y-auto divide-y divide-slate-100 bg-slate-50 border-b border-slate-200">
+          <div className="max-h-40 overflow-y-auto divide-y divide-slate-100 bg-slate-50 border-b border-slate-200 shrink-0">
             {sugerencias.map((lug, idx) => (
               <button
                 key={idx}
@@ -232,8 +230,8 @@ export const ModalSelectorMapaWeb = ({
                 className="w-full text-left px-4 py-2.5 hover:bg-rose-50 transition flex items-center space-x-2.5 cursor-pointer"
               >
                 <MapPin className="w-4 h-4 text-rose-600 shrink-0" />
-                <div>
-                  <div className="text-xs font-bold text-slate-900">{lug.titulo}</div>
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-slate-900 truncate">{lug.titulo}</div>
                   <div className="text-[10px] text-slate-500">{lug.distrito}</div>
                 </div>
               </button>
@@ -242,13 +240,13 @@ export const ModalSelectorMapaWeb = ({
         )}
 
         {/* Contenedor del Mapa */}
-        <div className="relative flex-1 min-h-[340px] bg-slate-100">
-          <div ref={contenedorRef} className="w-full h-[360px] z-0" />
+        <div className="relative flex-1 min-h-[240px] bg-slate-100">
+          <div ref={contenedorRef} className="w-full h-[42vh] min-h-[240px] sm:h-[360px] z-0" />
           <button
             type="button"
             onClick={handleDetectarGps}
             title="Usar mi ubicación GPS actual"
-            className="absolute bottom-4 right-4 z-[400] p-3 bg-white hover:bg-slate-50 text-slate-900 rounded-2xl shadow-xl border border-slate-200 flex items-center space-x-1.5 text-xs font-bold cursor-pointer"
+            className="absolute bottom-3 right-3 sm:bottom-4 sm:right-4 z-[400] px-3 py-2.5 bg-white hover:bg-slate-50 text-slate-900 rounded-2xl shadow-xl border border-slate-200 flex items-center space-x-1.5 text-xs font-bold cursor-pointer"
           >
             <Crosshair className="w-4 h-4 text-rose-600" />
             <span>Mi GPS</span>
@@ -256,8 +254,8 @@ export const ModalSelectorMapaWeb = ({
         </div>
 
         {/* Pie con dirección detectada, flete y confirmación */}
-        <div className="p-4 bg-white border-t border-slate-200 space-y-3">
-          <div className="flex items-center justify-between gap-4">
+        <div className="p-3.5 sm:p-4 bg-white border-t border-slate-200 space-y-3 shrink-0">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
             <div className="min-w-0">
               <div className="text-xs font-black text-slate-900">{distritoActual}</div>
               <div className="text-xs text-slate-500 truncate">
@@ -265,7 +263,7 @@ export const ModalSelectorMapaWeb = ({
               </div>
             </div>
 
-            <div className="text-right shrink-0">
+            <div className="sm:text-right shrink-0 flex sm:block items-center justify-between">
               <div className="text-[10px] text-slate-400 font-bold uppercase">Envío estimado</div>
               <div className="text-sm font-black text-rose-600 font-mono">
                 {cargandoInfo ? '...' : `${distanciaKm} km • S/ ${fleteCalculado.toFixed(2)}`}

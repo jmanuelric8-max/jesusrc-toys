@@ -44,26 +44,25 @@ export const CatalogoControlBar = ({
 
   return (
     <div className="space-y-3">
-      {/* Panel Unificado de Búsqueda y Filtros */}
-      <div className="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3.5">
+      <div className="bg-white rounded-3xl p-3.5 sm:p-5 border border-slate-200 shadow-sm space-y-3.5">
         
         {/* Fila 1: Buscador + Orden + Botones Rápidos */}
         <div className="flex flex-col xl:flex-row items-stretch xl:items-center gap-2.5">
-          <form onSubmit={onBuscarSubmit} className="flex-1 flex items-center gap-2">
-            <div className="relative flex-1">
+          <form onSubmit={onBuscarSubmit} className="flex-1 flex items-center gap-2 min-w-0">
+            <div className="relative flex-1 min-w-0">
               <input
                 type="text"
-                placeholder="Buscar juguete, marca, código de barras o SKU..."
+                placeholder="Buscar juguete, marca o SKU..."
                 value={busqueda}
                 onChange={(e) => setBusqueda(e.target.value)}
-                className="w-full pl-10 pr-9 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-medium text-slate-800 placeholder-slate-400 focus:bg-white"
+                className="w-full pl-9 sm:pl-10 pr-8 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-medium text-slate-800 placeholder-slate-400 focus:bg-white"
               />
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
               {busqueda && (
                 <button
                   type="button"
                   onClick={onLimpiarBusqueda}
-                  className="p-1 text-slate-400 hover:text-slate-700 rounded-full hover:bg-slate-200 transition absolute right-2.5 top-2 cursor-pointer"
+                  className="p-1 text-slate-400 hover:text-slate-700 rounded-full hover:bg-slate-200 transition absolute right-2 top-2 cursor-pointer"
                   title="Limpiar búsqueda"
                 >
                   <X className="w-3.5 h-3.5" />
@@ -73,7 +72,7 @@ export const CatalogoControlBar = ({
 
             <button
               type="submit"
-              className="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-2xl text-xs font-bold transition cursor-pointer shrink-0"
+              className="px-3.5 sm:px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-2xl text-xs font-bold transition cursor-pointer shrink-0"
             >
               Buscar
             </button>
@@ -81,12 +80,12 @@ export const CatalogoControlBar = ({
 
           {/* Selector de Ordenamiento + Filtros Rápidos */}
           <div className="flex flex-wrap items-center gap-2">
-            <div className="relative flex items-center">
+            <div className="relative flex items-center w-full sm:w-auto">
               <ArrowUpDown className="w-3.5 h-3.5 text-slate-400 absolute left-3 pointer-events-none" />
               <select
                 value={orden}
                 onChange={(e) => setOrden(e.target.value)}
-                className="pl-8 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-bold text-slate-700 cursor-pointer"
+                className="w-full sm:w-auto pl-8 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-bold text-slate-700 cursor-pointer"
               >
                 <option value="recientes">Más recientes</option>
                 <option value="precio_asc">Menor precio</option>
@@ -98,7 +97,7 @@ export const CatalogoControlBar = ({
             <button
               type="button"
               onClick={() => setSoloOfertas(!soloOfertas)}
-              className={`px-3.5 py-2.5 rounded-2xl text-xs font-bold transition flex items-center space-x-1.5 cursor-pointer ${
+              className={`flex-1 sm:flex-none justify-center px-3.5 py-2.5 rounded-2xl text-xs font-bold transition flex items-center space-x-1.5 cursor-pointer ${
                 soloOfertas
                   ? 'bg-rose-600 text-white shadow-sm'
                   : 'bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100'
@@ -111,7 +110,7 @@ export const CatalogoControlBar = ({
             <button
               type="button"
               onClick={onToggleDestacados}
-              className={`px-3.5 py-2.5 rounded-2xl text-xs font-bold transition flex items-center space-x-1.5 cursor-pointer ${
+              className={`flex-1 sm:flex-none justify-center px-3.5 py-2.5 rounded-2xl text-xs font-bold transition flex items-center space-x-1.5 cursor-pointer ${
                 soloDestacados
                   ? 'bg-amber-500 text-white shadow-sm'
                   : 'bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100'
@@ -124,7 +123,7 @@ export const CatalogoControlBar = ({
             <button
               type="button"
               onClick={onAbrirAsistente}
-              className="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-2xl text-xs font-black transition flex items-center space-x-1.5 shadow-sm cursor-pointer"
+              className="w-full sm:w-auto justify-center px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-2xl text-xs font-black transition flex items-center space-x-1.5 shadow-sm cursor-pointer"
             >
               <Gift className="w-3.5 h-3.5 text-rose-400" />
               <span>¿Qué regalar?</span>

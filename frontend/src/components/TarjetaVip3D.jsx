@@ -92,7 +92,6 @@ export const TarjetaVip3D = ({
       onClick={() => setGirada((prev) => !prev)}
       title="Mueve el cursor para efecto 3D • Haz clic para girar y ver tu QR"
     >
-      {/* Capa externa: inclinación 3D en tiempo real */}
       <div
         style={{
           transformStyle: 'preserve-3d',
@@ -102,9 +101,8 @@ export const TarjetaVip3D = ({
             : 'transform 0.55s cubic-bezier(0.22, 1, 0.36, 1)'
         }}
       >
-        {/* Capa interna: giro suave 180° */}
         <div
-          className="relative w-full min-h-[300px] sm:min-h-[285px]"
+          className="relative w-full min-h-[340px] sm:min-h-[285px]"
           style={{
             transformStyle: 'preserve-3d',
             transform: `rotateY(${girada ? 180 : 0}deg)`,
@@ -113,7 +111,7 @@ export const TarjetaVip3D = ({
         >
           {/* ======================== CARA FRONTAL ======================== */}
           <div
-            className="absolute inset-0 rounded-3xl p-6 sm:p-8 text-white shadow-2xl overflow-hidden flex flex-col justify-between"
+            className="absolute inset-0 rounded-3xl p-5 sm:p-8 text-white shadow-2xl overflow-hidden flex flex-col justify-between"
             style={{
               background: tema.fondo,
               border: `1.5px solid ${tema.borde}`,
@@ -121,7 +119,6 @@ export const TarjetaVip3D = ({
               WebkitBackfaceVisibility: 'hidden'
             }}
           >
-            {/* Resplandor Holográfico que sigue el mouse */}
             <div
               className="absolute inset-0 pointer-events-none transition-opacity duration-300"
               style={{
@@ -139,50 +136,49 @@ export const TarjetaVip3D = ({
             />
 
             {/* Cabecera de la tarjeta */}
-            <div className="relative z-10 flex items-start justify-between gap-3">
-              <div className="flex items-center space-x-3">
-                <div className="w-11 h-11 rounded-2xl bg-white/10 border border-white/25 backdrop-blur-md flex items-center justify-center shadow-lg">
-                  <Award className="w-6 h-6 text-amber-300" />
+            <div className="relative z-10 flex items-start justify-between gap-2">
+              <div className="flex items-center space-x-3 min-w-0">
+                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-white/10 border border-white/25 backdrop-blur-md flex items-center justify-center shadow-lg shrink-0">
+                  <Award className="w-5 h-5 sm:w-6 sm:h-6 text-amber-300" />
                 </div>
-                <div>
-                  <span className="text-[10px] font-black uppercase tracking-widest text-white/75 block">
+                <div className="min-w-0">
+                  <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-widest text-white/75 block truncate">
                     Membresía VIP • {empresa.nombre_comercial}
                   </span>
-                  <h2 className="text-lg sm:text-xl font-black tracking-tight leading-tight">
+                  <h2 className="text-base sm:text-xl font-black tracking-tight leading-tight truncate">
                     {usuario?.nombres} {usuario?.apellidos}
                   </h2>
                 </div>
               </div>
 
-              <span className={`px-3 py-1 rounded-full border text-[11px] font-black uppercase tracking-wider shrink-0 ${tema.badge}`}>
+              <span className={`px-2.5 sm:px-3 py-1 rounded-full border text-[10px] sm:text-[11px] font-black uppercase tracking-wider shrink-0 ${tema.badge}`}>
                 {tema.icono} {nivelKey}
               </span>
             </div>
 
             {/* Chip metálico + Datos de Puntos */}
-            <div className="relative z-10 grid grid-cols-3 gap-3 items-center my-3">
-              <div className="flex items-center space-x-3">
-                {/* Chip EMV dorado */}
+            <div className="relative z-10 grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3 items-center my-2 sm:my-3">
+              <div className="hidden sm:flex items-center space-x-3">
                 <div className="w-11 h-8 rounded-lg bg-gradient-to-br from-amber-200 via-amber-400 to-amber-600 border border-amber-200/70 shadow-inner flex items-center justify-center shrink-0">
                   <div className="w-6 h-4 border border-amber-900/40 rounded-xs grid grid-cols-2 gap-px p-0.5 opacity-60">
                     <div className="border-r border-amber-900/40" />
                     <div />
                   </div>
                 </div>
-                <div className="hidden sm:block">
+                <div>
                   <span className="text-[9px] text-white/60 uppercase font-bold block">ID Socio</span>
                   <span className="text-xs font-mono font-bold text-white/95">{codigoSocio}</span>
                 </div>
               </div>
 
-              <div className="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl px-3.5 py-2.5 text-center">
+              <div className="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl px-3 py-2.5 text-center">
                 <span className="text-[10px] text-white/70 font-bold block">Puntos Club</span>
                 <span className="text-xl sm:text-2xl font-black text-amber-300 font-mono">
                   {puntos}
                 </span>
               </div>
 
-              <div className="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl px-3.5 py-2.5 text-center">
+              <div className="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl px-3 py-2.5 text-center">
                 <span className="text-[10px] text-white/70 font-bold block">Saldo en Caja</span>
                 <span className="text-xl sm:text-2xl font-black text-emerald-300 font-mono">
                   S/ {equivalenciaSoles}
@@ -192,12 +188,12 @@ export const TarjetaVip3D = ({
 
             {/* Progreso y Pie interactivo */}
             <div className="relative z-10 space-y-2">
-              <div className="flex items-center justify-between text-[11px] font-bold">
-                <span className="text-white/80 flex items-center space-x-1">
-                  <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-                  <span>Meta {nombreSiguiente}</span>
+              <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-bold gap-2">
+                <span className="text-white/80 flex items-center space-x-1 truncate">
+                  <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                  <span className="truncate">Meta {nombreSiguiente}</span>
                 </span>
-                <span className="font-mono text-amber-300">
+                <span className="font-mono text-amber-300 shrink-0">
                   {puntos} / {siguienteMeta} pts ({progresoPct}%)
                 </span>
               </div>
@@ -209,14 +205,14 @@ export const TarjetaVip3D = ({
                 />
               </div>
 
-              <div className="flex items-center justify-between pt-1 text-[10px] text-white/70 font-semibold">
-                <span className="flex items-center space-x-1">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>Canjeable en Web, App y Tienda</span>
+              <div className="flex items-center justify-between pt-1 text-[10px] text-white/70 font-semibold gap-2">
+                <span className="flex items-center space-x-1 truncate">
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                  <span className="truncate">Web, App y Tienda Física</span>
                 </span>
-                <span className="flex items-center space-x-1 text-white/95 font-bold bg-white/10 px-2.5 py-0.5 rounded-full">
+                <span className="flex items-center space-x-1 text-white/95 font-bold bg-white/10 px-2.5 py-0.5 rounded-full shrink-0">
                   <QrCode className="w-3 h-3" />
-                  <span>Clic para girar ↻</span>
+                  <span>Tocar para QR ↻</span>
                 </span>
               </div>
             </div>
@@ -233,44 +229,41 @@ export const TarjetaVip3D = ({
               WebkitBackfaceVisibility: 'hidden'
             }}
           >
-            {/* Banda magnética decorativa */}
-            <div className="w-full h-11 bg-slate-950/90 mt-5 border-y border-white/10 flex items-center justify-between px-6">
-              <span className="text-[10px] font-mono tracking-widest text-slate-400">
+            <div className="w-full h-10 sm:h-11 bg-slate-950/90 mt-4 sm:mt-5 border-y border-white/10 flex items-center justify-between px-5 sm:px-6 gap-2">
+              <span className="text-[9px] sm:text-[10px] font-mono tracking-widest text-slate-400 truncate">
                 {empresa.nombre_comercial.toUpperCase()} • RUC {empresa.ruc}
               </span>
-              <span className="text-[10px] font-mono font-bold text-amber-300">{codigoSocio}</span>
+              <span className="text-[10px] font-mono font-bold text-amber-300 shrink-0">{codigoSocio}</span>
             </div>
 
-            {/* Centro: QR escaneable para caja física POS */}
-            <div className="px-6 sm:px-8 py-3 flex items-center justify-between gap-5">
-              <div className="space-y-1.5 flex-1">
+            <div className="px-5 sm:px-8 py-2.5 sm:py-3 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-5 text-center sm:text-left">
+              <div className="space-y-1 flex-1 min-w-0">
                 <div className="text-xs font-black uppercase tracking-wider text-amber-300">
                   Pase Digital de Caja (POS)
                 </div>
-                <p className="text-[11px] text-white/80 leading-relaxed">
-                  Presenta este código QR al cajero en tienda física para acumular o canjear tus{' '}
+                <p className="text-[11px] text-white/80 leading-relaxed line-clamp-3">
+                  Presenta este QR al cajero para acumular o canjear tus{' '}
                   <strong>{puntos} Puntos Club</strong> (equivale a <strong>S/ {equivalenciaSoles}</strong>).
                 </p>
-                <div className="pt-1 text-xs font-mono font-bold text-white">
+                <div className="pt-0.5 text-[11px] sm:text-xs font-mono font-bold text-white truncate">
                   Doc / ID: <span className="text-emerald-300">{docMostrar}</span>
                 </div>
               </div>
 
-              <div className="bg-white p-2 rounded-2xl shadow-xl shrink-0">
+              <div className="bg-white p-1.5 sm:p-2 rounded-2xl shadow-xl shrink-0">
                 <img
                   src={qrUrl}
                   alt="Código QR Socio Club"
-                  className="w-28 h-28 sm:w-32 sm:h-32 object-contain"
+                  className="w-24 h-24 sm:w-32 sm:h-32 object-contain"
                 />
               </div>
             </div>
 
-            {/* Pie trasero */}
-            <div className="px-6 sm:px-8 pb-4 flex items-center justify-between text-[10px] text-white/75 font-semibold">
-              <span>Titular: {usuario?.nombres} {usuario?.apellidos}</span>
-              <span className="flex items-center space-x-1 text-white font-bold bg-white/10 px-2.5 py-0.5 rounded-full">
+            <div className="px-5 sm:px-8 pb-4 flex items-center justify-between text-[10px] text-white/75 font-semibold gap-2">
+              <span className="truncate">Titular: {usuario?.nombres} {usuario?.apellidos}</span>
+              <span className="flex items-center space-x-1 text-white font-bold bg-white/10 px-2.5 py-0.5 rounded-full shrink-0">
                 <RotateCw className="w-3 h-3" />
-                <span>Clic para volver</span>
+                <span>Volver</span>
               </span>
             </div>
           </div>

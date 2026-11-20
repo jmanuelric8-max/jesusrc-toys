@@ -80,16 +80,15 @@ export const RuletaClubCard = ({ onPremioGanado }) => {
   ).join(', ')})`;
 
   return (
-    <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+    <div className="bg-white rounded-3xl p-5 sm:p-8 border border-slate-200 shadow-sm grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
       
       {/* Ruleta Giratoria Visual */}
       <div className="flex flex-col items-center justify-center relative py-2">
-        {/* Puntero superior ▼ */}
         <div className="z-20 -mb-3 drop-shadow-md">
           <div className="w-0 h-0 border-l-[12px] border-r-[12px] border-t-[20px] border-l-transparent border-r-transparent border-t-amber-400" />
         </div>
 
-        <div className="relative w-64 h-64 sm:w-72 sm:h-72 rounded-full p-2 bg-slate-900 shadow-2xl border-4 border-amber-400">
+        <div className="relative w-56 h-56 sm:w-72 sm:h-72 rounded-full p-2 bg-slate-900 shadow-2xl border-4 border-amber-400">
           <div
             className="w-full h-full rounded-full relative overflow-hidden"
             style={{
@@ -103,22 +102,21 @@ export const RuletaClubCard = ({ onPremioGanado }) => {
             {SEGMENTOS.map((seg, i) => (
               <div
                 key={i}
-                className="absolute inset-0 flex justify-center pt-5 pointer-events-none"
+                className="absolute inset-0 flex justify-center pt-4 sm:pt-5 pointer-events-none"
                 style={{ transform: `rotate(${i * 60 + 30}deg)` }}
               >
-                <span className="text-[11px] font-black text-white drop-shadow-sm tracking-tight">
+                <span className="text-[10px] sm:text-[11px] font-black text-white drop-shadow-sm tracking-tight">
                   {seg.texto}
                 </span>
               </div>
             ))}
           </div>
 
-          {/* Botón central */}
           <button
             type="button"
             onClick={handleGirar}
             disabled={cargandoEstado || girando || yaGiroHoy}
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 rounded-full bg-white text-slate-900 font-black text-[10px] uppercase tracking-wider shadow-xl border-4 border-amber-400 flex items-center justify-center cursor-pointer disabled:opacity-60 z-10 hover:scale-105 transition"
+            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white text-slate-900 font-black text-[10px] uppercase tracking-wider shadow-xl border-4 border-amber-400 flex items-center justify-center cursor-pointer disabled:opacity-60 z-10 hover:scale-105 transition"
           >
             {girando ? '...' : yaGiroHoy ? 'OK' : 'GIRAR'}
           </button>
@@ -143,7 +141,7 @@ export const RuletaClubCard = ({ onPremioGanado }) => {
         {cargandoEstado ? (
           <div className="text-xs text-slate-400 font-semibold">Verificando disponibilidad diaria...</div>
         ) : yaGiroHoy ? (
-          <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-2xl text-xs text-emerald-900 flex items-center space-x-2.5 justify-center md:justify-start">
+          <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-2xl text-xs text-emerald-900 flex items-center space-x-2.5 justify-center md:justify-start text-left">
             <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
             <div>
               <div className="font-black">¡Premio de hoy reclamado!</div>
