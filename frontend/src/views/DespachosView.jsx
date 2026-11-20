@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { apiFetch } from '../services/api';
 import { MapaRutaModal } from '../components/MapaRutaModal';
 import { ModalAsignarRepartidor } from '../components/ModalAsignarRepartidor';
+import { TarjetasListaSkeleton } from '../components/AdminSkeletons';
 import { Truck, MapPin, Send, Map, UserCheck } from 'lucide-react';
 
 export const DespachosView = () => {
@@ -96,9 +97,7 @@ export const DespachosView = () => {
       </div>
 
       {cargando ? (
-        <div className="text-center py-16 text-xs text-slate-500 font-semibold">
-          Consultando rutas logísticas en la base de datos...
-        </div>
+        <TarjetasListaSkeleton cantidad={3} />
       ) : despachos.length === 0 ? (
         <div className="p-12 text-center bg-white rounded-3xl border border-slate-200">
           <p className="text-sm text-slate-500 font-medium">No hay despachos registrados pendientes.</p>

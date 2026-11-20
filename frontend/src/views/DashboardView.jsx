@@ -3,6 +3,7 @@ import { apiFetch } from '../services/api';
 import { ContadorAnimado } from '../components/ContadorAnimado';
 import { DashboardDonutCard } from '../components/DashboardDonutCard';
 import { DashboardCierreCajaTab } from '../components/DashboardCierreCajaTab';
+import { DashboardSkeleton } from '../components/AdminSkeletons';
 import { 
   DollarSign, ShoppingCart, AlertTriangle, Users, 
   TrendingUp, Award, CreditCard, FileText, BarChart3
@@ -94,9 +95,7 @@ export const DashboardView = () => {
       {pestaña === 'kpis' && (
         <div className="space-y-8 animate-in fade-in">
           {cargandoKpis ? (
-            <div className="text-center py-20 text-xs text-slate-500 font-semibold">
-              Calculando indicadores financieros ejecutivos...
-            </div>
+            <DashboardSkeleton />
           ) : kpis ? (
             <>
               {/* 4 Tarjetas de KPIs con Contadores Animados */}
@@ -185,7 +184,6 @@ export const DashboardView = () => {
                               onMouseEnter={() => setBarraSeleccionada(item)}
                               onMouseLeave={() => setBarraSeleccionada(null)}
                             >
-                              {/* Tooltip flotante elegante al pasar el mouse */}
                               {esHover && (
                                 <div className="absolute -top-9 z-20 bg-slate-900 text-white text-[10px] font-black font-mono px-2.5 py-1 rounded-xl shadow-xl whitespace-nowrap pointer-events-none animate-in fade-in zoom-in-95">
                                   S/ {Number(item.total).toFixed(2)}

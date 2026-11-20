@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { apiFetch } from '../services/api';
 import { ModalVoucherVenta } from '../components/ModalVoucherVenta';
 import { ModalConfirmacion } from '../components/ModalConfirmacion';
+import { TablaSkeleton } from '../components/AdminSkeletons';
 import { 
   Receipt, Printer, RotateCcw, Search, CheckCircle2, 
   X, FileSpreadsheet, Check, Eye
@@ -16,7 +17,6 @@ export const VentasHistorialView = () => {
   const [mensajeExito, setMensajeExito] = useState('');
   const [procesandoAccion, setProcesandoAccion] = useState(false);
 
-  // Estado para modales elegantes de confirmación/anulación
   const [ventaAConciliar, setVentaAConciliar] = useState(null);
   const [ventaAAnular, setVentaAAnular] = useState(null);
 
@@ -172,9 +172,7 @@ export const VentasHistorialView = () => {
 
       <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
         {cargando ? (
-          <div className="text-center py-20 text-xs text-slate-500 font-semibold">
-            Consultando registros de facturación en MySQL...
-          </div>
+          <TablaSkeleton filas={6} columnas={7} />
         ) : ventasFiltradas.length === 0 ? (
           <div className="p-12 text-center text-slate-400 text-xs">No se encontraron ventas registradas.</div>
         ) : (

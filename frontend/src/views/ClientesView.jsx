@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { apiFetch } from '../services/api';
+import { TablaSkeleton } from '../components/AdminSkeletons';
 import { 
   UserCheck, 
   Search, 
@@ -140,9 +141,7 @@ export const ClientesView = () => {
       {/* Tabla de Clientes */}
       <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
         {cargando ? (
-          <div className="text-center py-20 text-xs text-slate-500 font-semibold">
-            Consultando base de datos de miembros Club...
-          </div>
+          <TablaSkeleton filas={6} columnas={6} />
         ) : clientesFiltrados.length === 0 ? (
           <div className="p-12 text-center text-slate-400 text-xs">No se encontraron clientes registrados.</div>
         ) : (
@@ -224,7 +223,7 @@ export const ClientesView = () => {
                       <td className="py-3.5 px-4 text-center">
                         <button
                           onClick={() => { setClienteSeleccionado(c); setPuntosDelta('50'); }}
-                          className="px-3 py-1.5 bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white rounded-xl text-[10px] font-bold transition border border-rose-200 flex items-center space-x-1 mx-auto"
+                          className="px-3 py-1.5 bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white rounded-xl text-[10px] font-bold transition border border-rose-200 flex items-center space-x-1 mx-auto cursor-pointer"
                         >
                           <Gift className="w-3.5 h-3.5" />
                           <span>Bonificar Puntos</span>
@@ -249,7 +248,7 @@ export const ClientesView = () => {
                 <Gift className="w-5 h-5 text-rose-600" />
                 <h3 className="font-black text-base text-slate-900">Bonificación de Fidelidad</h3>
               </div>
-              <button onClick={() => setClienteSeleccionado(null)} className="text-slate-400 hover:text-slate-600">
+              <button onClick={() => setClienteSeleccionado(null)} className="text-slate-400 hover:text-slate-600 cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -290,14 +289,14 @@ export const ClientesView = () => {
                 <button
                   type="button"
                   onClick={() => setClienteSeleccionado(null)}
-                  className="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold"
+                  className="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={guardandoPuntos}
-                  className="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow-md shadow-rose-600/30 disabled:opacity-50"
+                  className="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow-md shadow-rose-600/30 disabled:opacity-50 cursor-pointer"
                 >
                   {guardandoPuntos ? 'Actualizando...' : 'Aplicar Bonificación'}
                 </button>

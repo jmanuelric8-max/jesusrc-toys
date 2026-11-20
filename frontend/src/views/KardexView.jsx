@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { apiFetch } from '../services/api';
 import { AlertasQuiebrePanel } from '../components/AlertasQuiebrePanel';
 import { ModalAjusteKardex } from '../components/ModalAjusteKardex';
+import { TablaSkeleton } from '../components/AdminSkeletons';
 import { 
   ClipboardList, 
   ArrowDownRight, 
@@ -252,9 +253,7 @@ export const KardexView = () => {
       {/* Tabla Kardex */}
       <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
         {cargando ? (
-          <div className="text-center py-16 text-xs text-slate-500 font-semibold">
-            Consultando registros en el Kardex contable...
-          </div>
+          <TablaSkeleton filas={7} columnas={7} />
         ) : movimientos.length === 0 ? (
           <div className="p-12 text-center text-slate-400 text-xs">No se registran movimientos con estos filtros.</div>
         ) : (
