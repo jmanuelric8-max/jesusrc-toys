@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { apiFetch } from '../services/api';
 import { ModalVoucherVenta } from '../components/ModalVoucherVenta';
+import { ModalConfirmacion } from '../components/ModalConfirmacion';
 import { 
   Receipt, Printer, RotateCcw, Search, CheckCircle2, 
   X, FileSpreadsheet, Check, Eye
@@ -14,6 +15,10 @@ export const VentasHistorialView = () => {
   const [voucherParaVer, setVoucherParaVer] = useState(null);
   const [mensajeExito, setMensajeExito] = useState('');
   const [procesandoAccion, setProcesandoAccion] = useState(false);
+
+  // Estado para modales elegantes de confirmación/anulación
+  const [ventaAConciliar, setVentaAConciliar] = useState(null);
+  const [ventaAAnular, setVentaAAnular] = useState(null);
 
   useEffect(() => {
     cargarVentas();
@@ -31,19 +36,23 @@ export const VentasHistorialView = () => {
     }
   };
 
-  const handleConciliarVoucher = async (pedidoId, comprobante, numOp) => {
-    if (!window.confirm(`¿Confirmar conciliación bancaria para el comprobante ${comprobante}?\nOperación: ${numOp}`)) return;
+  const solicitarConciliarVoucher = (pedidoId, comprobante, numOp) => {
+    setVentaAConciliar({ pedidoId, comprobante, numOp });
+  };
 
+  const confirmarConciliarVoucher = async () => {
+    if (!ventaAConciliar) return;
     setProcesandoAccion(true);
     try {
       const res = await apiFetch('/ventas/conciliar-voucher', {
         method: 'PUT',
-        body: JSON.stringify({ pedido_id: pedidoId })
+        body: JSON.stringify({ pedido_id: ventaAConciliar.pedidoId })
       });
 
       if (res.exito) {
         setVoucherParaVer(null);
-        setMensajeExito(`¡Voucher conciliado! Comprobante ${comprobante} marcado como PAGADO.`);
+        setMensajeExito(`¡Voucher conciliado! Comprobante ${ventaAConciliar.comprobante} marcado como PAGADO.`);
+        setVentaAConciliar(null);
         cargarVentas();
         setTimeout(() => setMensajeExito(''), 5000);
       }
@@ -54,19 +63,22 @@ export const VentasHistorialView = () => {
     }
   };
 
-  const handleAnularVenta = async (pedidoId, comprobante) => {
-    const motivo = window.prompt(`¿Está seguro de ANULAR la venta ${comprobante}?\n\nEsta acción devolverá los juguetes al inventario físico y registrará un AJUSTE POSITIVO en el Kardex.\n\nIngrese el motivo:`, "Devolución de cliente por cambio");
-    if (!motivo) return;
+  const solicitarAnularVenta = (pedidoId, comprobante) => {
+    setVentaAAnular({ pedidoId, comprobante });
+  };
 
+  const confirmarAnularVenta = async (motivo) => {
+    if (!ventaAAnular) return;
     setProcesandoAccion(true);
     try {
       const res = await apiFetch('/ventas/anular', {
         method: 'POST',
-        body: JSON.stringify({ pedido_id: pedidoId, motivo })
+        body: JSON.stringify({ pedido_id: ventaAAnular.pedidoId, motivo })
       });
 
       if (res.exito) {
         setMensajeExito(res.mensaje);
+        setVentaAAnular(null);
         cargarVentas();
         setTimeout(() => setMensajeExito(''), 6000);
       }
@@ -234,7 +246,7 @@ export const VentasHistorialView = () => {
 
                           {pendienteConciliar && (
                             <button
-                              onClick={() => handleConciliarVoucher(v.pedido_id, v.comprobante, v.numero_operacion_banco)}
+                              onClick={() => solicitarConciliarVoucher(v.pedido_id, v.comprobante, v.numero_operacion_banco)}
                               disabled={procesandoAccion}
                               title="Aprobar y conciliar depósito"
                               className="px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[10px] font-bold transition flex items-center space-x-1 shadow-xs cursor-pointer"
@@ -254,7 +266,7 @@ export const VentasHistorialView = () => {
 
                           {!esAnulado && (
                             <button
-                              onClick={() => handleAnularVenta(v.pedido_id, v.comprobante)}
+                              onClick={() => solicitarAnularVenta(v.pedido_id, v.comprobante)}
                               disabled={procesandoAccion}
                               title="Anular venta y reingresar mercadería al Kardex"
                               className="p-1.5 bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white rounded-lg transition border border-rose-200 cursor-pointer"
@@ -341,7 +353,39 @@ export const VentasHistorialView = () => {
         venta={voucherParaVer}
         procesando={procesandoAccion}
         alCerrar={() => setVoucherParaVer(null)}
-        alConciliar={handleConciliarVoucher}
+        alConciliar={solicitarConciliarVoucher}
+      />
+
+      <ModalConfirmacion
+        abierto={ventaAConciliar !== null}
+        titulo="Confirmar Conciliación Bancaria"
+        detalleExtra={
+          ventaAConciliar
+            ? `${ventaAConciliar.comprobante} • Op: ${ventaAConciliar.numOp || 'Sin referencia'}`
+            : ''
+        }
+        descripcion="¿Confirmas que el depósito bancario/Yape/Plin ingresó a la cuenta de Jesús RC Toys S.A.C.? El pedido pasará a estado PAGADO."
+        variante="exito"
+        textoConfirmar="Aprobar y Conciliar"
+        procesando={procesandoAccion}
+        alCancelar={() => setVentaAConciliar(null)}
+        alConfirmar={confirmarConciliarVoucher}
+      />
+
+      <ModalConfirmacion
+        abierto={ventaAAnular !== null}
+        titulo="Anular Comprobante de Venta"
+        detalleExtra={ventaAAnular ? `Comprobante: ${ventaAAnular.comprobante}` : ''}
+        descripcion="Esta acción devolverá automáticamente las unidades al inventario físico y registrará un AJUSTE POSITIVO en el Kardex."
+        variante="peligro"
+        textoConfirmar="Anular Comprobante"
+        requiereMotivo={true}
+        labelMotivo="Motivo de la anulación (auditoría en Kardex):"
+        valorMotivoInicial="Devolución de cliente por cambio"
+        placeholderMotivo="Ej: Error de digitación o devolución de producto..."
+        procesando={procesandoAccion}
+        alCancelar={() => setVentaAAnular(null)}
+        alConfirmar={confirmarAnularVenta}
       />
     </div>
   );

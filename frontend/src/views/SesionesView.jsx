@@ -1,11 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { apiFetch } from '../services/api';
+import { ModalConfirmacion } from '../components/ModalConfirmacion';
 import { ShieldCheck, Monitor, Smartphone, Trash2, Clock, Globe } from 'lucide-react';
 
 export const SesionesView = () => {
   const [sesiones, setSesiones] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [mensaje, setMensaje] = useState('');
+  const [sesionAExpulsar, setSesionAExpulsar] = useState(null);
+  const [expulsando, setExpulsando] = useState(false);
 
   useEffect(() => {
     cargarSesiones();
@@ -23,22 +26,25 @@ export const SesionesView = () => {
     }
   };
 
-  const expulsarSesion = async (sesionId) => {
-    if (!window.confirm('¿Está seguro de expulsar y cerrar la sesión en este dispositivo remoto?')) return;
-
+  const confirmarExpulsion = async () => {
+    if (!sesionAExpulsar) return;
+    setExpulsando(true);
     try {
       const res = await apiFetch('/auth/expulsar-sesion', {
         method: 'POST',
-        body: JSON.stringify({ sesion_id: sesionId })
+        body: JSON.stringify({ sesion_id: sesionAExpulsar.id })
       });
 
       if (res.exito) {
+        setSesionAExpulsar(null);
         setMensaje('Dispositivo remoto expulsado satisfactoriamente.');
         setTimeout(() => setMensaje(''), 4000);
         cargarSesiones();
       }
     } catch (err) {
       alert(err.message || 'Error al expulsar la sesión.');
+    } finally {
+      setExpulsando(false);
     }
   };
 
@@ -57,7 +63,7 @@ export const SesionesView = () => {
 
         <button
           onClick={cargarSesiones}
-          className="px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold hover:bg-slate-800 transition"
+          className="px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold hover:bg-slate-800 transition cursor-pointer"
         >
           Actualizar Estado
         </button>
@@ -124,9 +130,9 @@ export const SesionesView = () => {
 
               {!s.es_sesion_actual && (
                 <button
-                  onClick={() => expulsarSesion(s.id)}
+                  onClick={() => setSesionAExpulsar(s)}
                   title="Expulsar este dispositivo remotamente"
-                  className="flex items-center space-x-1.5 px-3 py-2 bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white rounded-xl text-xs font-bold transition border border-rose-200 hover:border-rose-600"
+                  className="flex items-center space-x-1.5 px-3 py-2 bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white rounded-xl text-xs font-bold transition border border-rose-200 hover:border-rose-600 cursor-pointer"
                 >
                   <Trash2 className="w-4 h-4" />
                   <span>Expulsar</span>
@@ -136,6 +142,18 @@ export const SesionesView = () => {
           ))}
         </div>
       )}
+
+      <ModalConfirmacion
+        abierto={sesionAExpulsar !== null}
+        titulo="Expulsar Dispositivo Remoto"
+        detalleExtra={sesionAExpulsar ? `${sesionAExpulsar.nombre_dispositivo} • IP: ${sesionAExpulsar.direccion_ip}` : ''}
+        descripcion="Se invalidará inmediatamente el token de acceso de esta terminal. El dispositivo deberá volver a iniciar sesión."
+        variante="peligro"
+        textoConfirmar="Expulsar Terminal"
+        procesando={expulsando}
+        alCancelar={() => setSesionAExpulsar(null)}
+        alConfirmar={confirmarExpulsion}
+      />
     </div>
   );
 };
