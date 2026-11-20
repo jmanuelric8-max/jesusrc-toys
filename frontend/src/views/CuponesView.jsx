@@ -5,14 +5,11 @@ import {
   Plus, 
   Copy, 
   Check, 
-  Percent, 
-  DollarSign, 
   Calendar, 
   CheckCircle2, 
   AlertCircle, 
   ToggleLeft, 
-  ToggleRight, 
-  Sparkles 
+  ToggleRight
 } from 'lucide-react';
 
 export const CuponesView = () => {
@@ -113,7 +110,7 @@ export const CuponesView = () => {
         <div>
           <h2 className="text-2xl font-black text-slate-900 tracking-tight flex items-center space-x-2">
             <Tag className="w-7 h-7 text-rose-600" />
-            <span>Gestión de Cupones y Promociones (M14)</span>
+            <span>Gestión de Cupones y Promociones</span>
           </h2>
           <p className="text-xs text-slate-500 mt-1">
             Crea códigos de descuento dinámicos por porcentaje o monto fijo válidos para Web, POS y App Móvil.

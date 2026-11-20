@@ -81,7 +81,7 @@ export const ClientesView = () => {
         <div>
           <h2 className="text-2xl font-black text-slate-900 tracking-tight flex items-center space-x-2">
             <UserCheck className="w-7 h-7 text-rose-600" />
-            <span>Directorio de Clientes y Programa de Fidelidad (M9)</span>
+            <span>Directorio de Clientes y Programa de Fidelidad</span>
           </h2>
           <p className="text-xs text-slate-500 mt-1">
             Gestión de membresías Club Jesús RC, niveles de fidelidad (Plata, Oro, Platinum) y saldo de puntos.

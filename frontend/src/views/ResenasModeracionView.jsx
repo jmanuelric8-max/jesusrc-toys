@@ -7,10 +7,7 @@ import {
   Ban, 
   Trash2, 
   Search, 
-  CheckCircle2, 
-  Filter, 
-  MessageSquare,
-  Sparkles
+  CheckCircle2
 } from 'lucide-react';
 
 export const ResenasModeracionView = () => {
@@ -96,7 +93,7 @@ export const ResenasModeracionView = () => {
         <div>
           <h2 className="text-2xl font-black text-slate-900 tracking-tight flex items-center space-x-2">
             <ShieldCheck className="w-7 h-7 text-rose-600" />
-            <span>Moderación de Reseñas y Reputación (M19)</span>
+            <span>Moderación de Reseñas y Reputación</span>
           </h2>
           <p className="text-xs text-slate-500 mt-1">
             Auditoría de comentarios de 1 a 5 estrellas emitidos desde la Web y la App Móvil Android.

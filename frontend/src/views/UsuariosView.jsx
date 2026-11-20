@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { apiFetch } from '../services/api';
-import { Users, UserPlus, Shield, CheckCircle2, Lock, Mail, Phone, User, AlertCircle, ToggleLeft, ToggleRight } from 'lucide-react';
+import { Users, UserPlus, CheckCircle2, AlertCircle, ToggleLeft, ToggleRight } from 'lucide-react';
 
 export const UsuariosView = () => {
   const [usuarios, setUsuarios] = useState([]);
@@ -98,7 +98,7 @@ export const UsuariosView = () => {
         <div>
           <h2 className="text-2xl font-black text-slate-900 tracking-tight flex items-center space-x-2">
             <Users className="w-7 h-7 text-rose-600" />
-            <span>Gestión de Colaboradores y Roles (M2)</span>
+            <span>Gestión de Colaboradores y Roles</span>
           </h2>
           <p className="text-xs text-slate-500 mt-1">
             Administración de cuentas con acceso restringido por roles (Administrador, Cajero, Almacenero).

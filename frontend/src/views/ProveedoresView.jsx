@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { apiFetch } from '../services/api';
-import { Building2, Plus, Phone, Mail, MapPin, CheckCircle2, AlertCircle, FileText, ShoppingCart } from 'lucide-react';
+import { Building2, Plus, Phone, Mail, CheckCircle2, AlertCircle } from 'lucide-react';
 
 export const ProveedoresView = () => {
   const [proveedores, setProveedores] = useState([]);
@@ -84,7 +84,7 @@ export const ProveedoresView = () => {
         <div>
           <h2 className="text-2xl font-black text-slate-900 tracking-tight flex items-center space-x-2">
             <Building2 className="w-7 h-7 text-rose-600" />
-            <span>Directorio de Proveedores Oficiales (M7)</span>
+            <span>Directorio de Proveedores Oficiales</span>
           </h2>
           <p className="text-xs text-slate-500 mt-1">
             Empresas distribuidoras y fabricantes autorizados con validación de RUC de 11 dígitos ante SUNAT.

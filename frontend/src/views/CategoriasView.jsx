@@ -3,13 +3,10 @@ import { apiFetch } from '../services/api';
 import { 
   FolderTree, 
   Plus, 
-  Layers, 
   CheckCircle2, 
   AlertCircle, 
   ToggleLeft, 
-  ToggleRight, 
-  Package, 
-  Globe 
+  ToggleRight
 } from 'lucide-react';
 
 export const CategoriasView = () => {
@@ -92,7 +89,7 @@ export const CategoriasView = () => {
         <div>
           <h2 className="text-2xl font-black text-slate-900 tracking-tight flex items-center space-x-2">
             <FolderTree className="w-7 h-7 text-rose-600" />
-            <span>Gestión de Categorías Comerciales (M5)</span>
+            <span>Gestión de Categorías Comerciales</span>
           </h2>
           <p className="text-xs text-slate-500 mt-1">
             Estructuración del catálogo comercial oficial, clasificación de juguetes y slugs SEO.

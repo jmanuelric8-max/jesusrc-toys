@@ -6,6 +6,7 @@ import { useToast } from '../context/ToastContext';
 import { CatalogoHeroBanner } from '../components/CatalogoHeroBanner';
 import { CatalogoControlBar } from '../components/CatalogoControlBar';
 import { CatalogoSkeletonGrid } from '../components/CatalogoSkeletonGrid';
+import { BandaConfianza } from '../components/BandaConfianza';
 import { BarraFlotanteComparador } from '../components/BarraFlotanteComparador';
 import { ModalComparadorJuguetes } from '../components/ModalComparadorJuguetes';
 import { ModalAsistenteRegalo } from '../components/ModalAsistenteRegalo';
@@ -15,7 +16,7 @@ import { ModalEditarFotoJuguete } from '../components/ModalEditarFotoJuguete';
 import { ModalEditarJuguete } from '../components/ModalEditarJuguete';
 import { 
   AlertTriangle, Star, Eye, Heart, Scale,
-  CheckCircle2, ShoppingBag, Camera, Pencil
+  CheckCircle2, ShoppingBag, Camera, Pencil, ArrowUp
 } from 'lucide-react';
 
 function obtenerEmojiCategoria(nombre = '') {
@@ -31,7 +32,7 @@ function obtenerEmojiCategoria(nombre = '') {
 
 export const CatalogoView = ({ setVistaActual }) => {
   const { usuario } = useAuth();
-  const { agregarAlCarrito, setBolsaAbierta } = useCart();
+  const { carrito, agregarAlCarrito, setBolsaAbierta } = useCart();
   const { mostrarToast } = useToast();
 
   const [juguetes, setJuguetes] = useState([]);
@@ -47,6 +48,7 @@ export const CatalogoView = ({ setVistaActual }) => {
   const [orden, setOrden] = useState('recientes');
   const [cargando, setCargando] = useState(true);
   const [deseosSet, setDeseosSet] = useState(new Set());
+  const [mostrarSubir, setMostrarSubir] = useState(false);
 
   const [compararLista, setCompararLista] = useState([]);
   const [modalComparadorAbierto, setModalComparadorAbierto] = useState(false);
@@ -64,6 +66,14 @@ export const CatalogoView = ({ setVistaActual }) => {
   useEffect(() => {
     cargarCategorias();
     cargarJuguetes(null, '', '', false, true);
+  }, []);
+
+  useEffect(() => {
+    const manejarScroll = () => {
+      setMostrarSubir(window.scrollY > 450);
+    };
+    window.addEventListener('scroll', manejarScroll, { passive: true });
+    return () => window.removeEventListener('scroll', manejarScroll);
   }, []);
 
   useEffect(() => {
@@ -216,6 +226,11 @@ export const CatalogoView = ({ setVistaActual }) => {
     cargarJuguetes(null, '', '', false);
   };
 
+  const abrirFichaJuguete = (id) => {
+    setJugueteSeleccionadoId(id);
+    setModalAbierto(true);
+  };
+
   const juguetesFiltrados = soloOfertas
     ? juguetes.filter((j) => j.precio_oferta !== null && Number(j.precio_oferta) > 0)
     : juguetes;
@@ -232,7 +247,7 @@ export const CatalogoView = ({ setVistaActual }) => {
   });
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <CatalogoHeroBanner
         puedeEditarCatalogo={puedeEditarCatalogo}
         onNuevoProductoClick={() => setModalNuevoJugueteAbierto(true)}
@@ -287,6 +302,7 @@ export const CatalogoView = ({ setVistaActual }) => {
           {juguetesMostrados.map((j) => {
             const esDeseado = deseosSet.has(j.id);
             const estaEnComparador = compararLista.some((item) => item.id === j.id);
+            const itemEnBolsa = carrito.find((item) => item.id === j.id);
             const tieneOferta = j.precio_oferta !== null && Number(j.precio_oferta) > 0;
             const precioOficial = Number(tieneOferta ? j.precio_oferta : j.precio_venta);
             const descuentoPct = tieneOferta
@@ -299,7 +315,10 @@ export const CatalogoView = ({ setVistaActual }) => {
                 className="toy-card-elevate bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm flex flex-col justify-between group"
               >
                 <div>
-                  <div className="h-60 bg-slate-50 relative overflow-hidden flex items-center justify-center p-5 border-b border-slate-100">
+                  <div
+                    onClick={() => abrirFichaJuguete(j.id)}
+                    className="h-60 bg-slate-50 relative overflow-hidden flex items-center justify-center p-5 border-b border-slate-100 cursor-pointer"
+                  >
                     <img
                       src={j.imagen_portada}
                       alt={j.nombre}
@@ -379,25 +398,36 @@ export const CatalogoView = ({ setVistaActual }) => {
                       </span>
                     </div>
 
-                    <h3 className="font-black text-slate-900 text-sm sm:text-base line-clamp-1 group-hover:text-rose-600 transition">
+                    <h3
+                      onClick={() => abrirFichaJuguete(j.id)}
+                      className="font-black text-slate-900 text-sm sm:text-base line-clamp-1 group-hover:text-rose-600 transition cursor-pointer"
+                    >
                       {j.nombre}
                     </h3>
                     <p className="text-slate-500 text-xs line-clamp-2 leading-relaxed min-h-[2.25rem]">
                       {j.descripcion}
                     </p>
 
-                    <div className="flex items-center space-x-1.5 pt-0.5">
-                      <div className="flex text-amber-400">
-                        {[1, 2, 3, 4, 5].map((s) => (
-                          <Star
-                            key={s}
-                            className={`w-3.5 h-3.5 ${s <= Math.round(Number(j.calificacion_promedio || 5)) ? 'fill-amber-400' : 'text-slate-200'}`}
-                          />
-                        ))}
+                    <div className="flex items-center justify-between pt-0.5">
+                      <div className="flex items-center space-x-1.5">
+                        <div className="flex text-amber-400">
+                          {[1, 2, 3, 4, 5].map((s) => (
+                            <Star
+                              key={s}
+                              className={`w-3.5 h-3.5 ${s <= Math.round(Number(j.calificacion_promedio || 5)) ? 'fill-amber-400' : 'text-slate-200'}`}
+                            />
+                          ))}
+                        </div>
+                        <span className="text-[11px] font-bold text-slate-700">
+                          {Number(j.calificacion_promedio || 5).toFixed(1)}
+                        </span>
                       </div>
-                      <span className="text-[11px] font-bold text-slate-700">
-                        {Number(j.calificacion_promedio || 5).toFixed(1)}
-                      </span>
+
+                      {itemEnBolsa && (
+                        <span className="text-[10px] font-black text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-lg">
+                          En bolsa ({itemEnBolsa.cantidad})
+                        </span>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -409,7 +439,9 @@ export const CatalogoView = ({ setVistaActual }) => {
                         {tieneOferta ? 'Precio Oferta:' : 'Precio Oficial:'}
                       </div>
                       <div className="flex items-baseline space-x-2">
-                        <span className="text-lg font-black text-rose-600">S/ {precioOficial.toFixed(2)}</span>
+                        <span className="text-lg font-black text-rose-600 font-mono">
+                          S/ {precioOficial.toFixed(2)}
+                        </span>
                         {tieneOferta && (
                           <span className="text-xs text-slate-400 line-through font-mono">
                             S/ {Number(j.precio_venta).toFixed(2)}
@@ -429,7 +461,7 @@ export const CatalogoView = ({ setVistaActual }) => {
                   <div className="grid grid-cols-2 gap-2">
                     <button
                       type="button"
-                      onClick={() => { setJugueteSeleccionadoId(j.id); setModalAbierto(true); }}
+                      onClick={() => abrirFichaJuguete(j.id)}
                       className="py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-bold transition flex items-center justify-center space-x-1.5 cursor-pointer"
                     >
                       <Eye className="w-3.5 h-3.5" />
@@ -457,6 +489,23 @@ export const CatalogoView = ({ setVistaActual }) => {
         </div>
       )}
 
+      {/* Banda de Confianza Comercial */}
+      <BandaConfianza />
+
+      {/* Botón flotante para volver arriba suavemente */}
+      {mostrarSubir && (
+        <button
+          type="button"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          title="Volver arriba"
+          className={`fixed right-5 z-30 p-3 rounded-2xl bg-slate-900/90 hover:bg-rose-600 text-white shadow-xl border border-slate-700 backdrop-blur-md transition cursor-pointer animate-in fade-in ${
+            compararLista.length > 0 ? 'bottom-24' : 'bottom-6'
+          }`}
+        >
+          <ArrowUp className="w-4 h-4" />
+        </button>
+      )}
+
       <BarraFlotanteComparador
         seleccionados={compararLista}
         onAbrirComparador={() => setModalComparadorAbierto(true)}
@@ -480,10 +529,7 @@ export const CatalogoView = ({ setVistaActual }) => {
         alCerrar={() => setAsistenteAbierto(false)}
         juguetes={todosJuguetes}
         categorias={categorias}
-        alVerDetalle={(id) => {
-          setJugueteSeleccionadoId(id);
-          setModalAbierto(true);
-        }}
+        alVerDetalle={(id) => abrirFichaJuguete(id)}
         alComprar={(j) => {
           agregarAlCarrito(j, 1);
           setBolsaAbierta(true);
@@ -498,6 +544,7 @@ export const CatalogoView = ({ setVistaActual }) => {
           cargarJuguetes(categoriaSeleccionada, busqueda, marcaSeleccionada, soloDestacados);
         }}
         jugueteId={jugueteSeleccionadoId}
+        alSeleccionarRelacionado={(nuevoId) => setJugueteSeleccionadoId(nuevoId)}
         alConsultarEnChat={() => {
           if (setVistaActual) setVistaActual('chat');
         }}

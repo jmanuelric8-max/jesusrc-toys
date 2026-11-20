@@ -1,22 +1,24 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { apiFetch } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 import { 
   X, Star, ShieldCheck, MessageSquare, Send, 
-  Sparkles, ShoppingBag, Plus, Minus, Lock, ZoomIn, MessageCircle
+  Sparkles, ShoppingBag, Plus, Minus, Lock, ZoomIn, MessageCircle, ArrowRight
 } from 'lucide-react';
 
 export const ModalDetalleJuguete = ({
   abierto,
   alCerrar,
   jugueteId,
-  alConsultarEnChat
+  alConsultarEnChat,
+  alSeleccionarRelacionado
 }) => {
   const { usuario } = useAuth();
   const { agregarAlCarrito, setBolsaAbierta } = useCart();
   const { mostrarToast } = useToast();
+  const contenedorModalRef = useRef(null);
 
   const [juguete, setJuguete] = useState(null);
   const [resenasData, setResenasData] = useState({ promedio: 5.0, total_opiniones: 0, resenas: [] });
@@ -34,6 +36,9 @@ export const ModalDetalleJuguete = ({
     if (!abierto || !jugueteId) return;
     setCantidad(1);
     setLupa({ activo: false, x: 50, y: 50 });
+    if (contenedorModalRef.current) {
+      contenedorModalRef.current.scrollTop = 0;
+    }
     cargarDetalle();
     cargarResenas();
   }, [abierto, jugueteId]);
@@ -106,9 +111,23 @@ export const ModalDetalleJuguete = ({
 
   if (!abierto) return null;
 
+  const tieneOferta = juguete && juguete.precio_oferta !== null && Number(juguete.precio_oferta) > 0;
+  const precioOficial = juguete ? Number(tieneOferta ? juguete.precio_oferta : juguete.precio_venta) : 0;
+  const descuentoPct =
+    tieneOferta && Number(juguete.precio_venta) > 0
+      ? Math.round((1 - Number(juguete.precio_oferta) / Number(juguete.precio_venta)) * 100)
+      : 0;
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in">
-      <div className="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl border border-slate-200 relative space-y-6">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in"
+      onClick={alCerrar}
+    >
+      <div
+        ref={contenedorModalRef}
+        onClick={(e) => e.stopPropagation()}
+        className="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl border border-slate-200 relative space-y-6"
+      >
         
         <button
           onClick={alCerrar}
@@ -126,7 +145,7 @@ export const ModalDetalleJuguete = ({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
               {/* Foto con Lupa Interactiva HD */}
               <div
-                className="h-80 sm:h-96 bg-slate-50 rounded-3xl overflow-hidden relative border border-slate-200 flex items-center justify-center p-4 cursor-zoom-in"
+                className="h-80 sm:h-96 bg-slate-50 rounded-3xl overflow-hidden relative border border-slate-200 flex items-center justify-center p-5 cursor-zoom-in"
                 onMouseMove={(e) => {
                   const rect = e.currentTarget.getBoundingClientRect();
                   const x = ((e.clientX - rect.left) / rect.width) * 100;
@@ -148,6 +167,12 @@ export const ModalDetalleJuguete = ({
                   {juguete.marca}
                 </span>
 
+                {tieneOferta && descuentoPct > 0 && (
+                  <span className="absolute top-4 right-4 bg-rose-600 text-white text-xs font-black px-3 py-1 rounded-xl shadow-md">
+                    -{descuentoPct}% OFF
+                  </span>
+                )}
+
                 <span className="absolute bottom-3 right-3 bg-slate-900/75 backdrop-blur-md text-white text-[10px] font-bold px-2.5 py-1 rounded-xl flex items-center space-x-1 pointer-events-none">
                   <ZoomIn className="w-3.5 h-3.5 text-rose-400" />
                   <span>{lupa.activo ? 'Lupa HD 2.1x' : 'Pasa el mouse para zoom'}</span>
@@ -155,11 +180,12 @@ export const ModalDetalleJuguete = ({
               </div>
 
               <div className="space-y-3">
-                <div className="flex items-center space-x-2 text-xs">
+                <div className="flex flex-wrap items-center gap-2 text-xs">
                   <span className="font-bold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-lg border border-rose-200">
                     {juguete.categoria_nombre}
                   </span>
-                  <span className="text-slate-400 font-medium">• {juguete.edad_recomendada}</span>
+                  <span className="text-slate-500 font-semibold">• {juguete.edad_recomendada}</span>
+                  <span className="text-[11px] font-mono text-slate-400">• SKU: {juguete.codigo_sku}</span>
                 </div>
 
                 <h2 className="text-2xl font-black text-slate-900 tracking-tight leading-tight">
@@ -187,12 +213,21 @@ export const ModalDetalleJuguete = ({
                   {juguete.descripcion}
                 </p>
 
-                <div className="pt-2 border-t flex items-center justify-between">
+                <div className="pt-3 border-t flex items-center justify-between">
                   <div>
-                    <span className="text-[11px] text-slate-400 font-semibold block">Precio Oficial:</span>
-                    <span className="text-2xl font-black text-slate-900">
-                      S/ {Number(juguete.precio_oferta || juguete.precio_venta).toFixed(2)}
+                    <span className="text-[11px] text-slate-400 font-semibold block">
+                      {tieneOferta ? 'Precio Oferta Exclusiva:' : 'Precio Oficial:'}
                     </span>
+                    <div className="flex items-baseline space-x-2">
+                      <span className="text-2xl font-black text-rose-600 font-mono">
+                        S/ {precioOficial.toFixed(2)}
+                      </span>
+                      {tieneOferta && (
+                        <span className="text-sm text-slate-400 line-through font-mono">
+                          S/ {Number(juguete.precio_venta).toFixed(2)}
+                        </span>
+                      )}
+                    </div>
                   </div>
 
                   <div className="text-right">
@@ -237,14 +272,13 @@ export const ModalDetalleJuguete = ({
                     </button>
                   </div>
 
-                  {/* Botón Consultar por Chat */}
                   <button
                     type="button"
                     onClick={handleConsultarChat}
                     className="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition flex items-center justify-center space-x-2 cursor-pointer shadow-sm"
                   >
                     <MessageCircle className="w-4 h-4 text-emerald-400" />
-                    <span>💬 Consultar este juguete por Chat con un Asesor</span>
+                    <span>Consultar este juguete por Chat con un Asesor</span>
                   </button>
                 </div>
 
@@ -255,17 +289,35 @@ export const ModalDetalleJuguete = ({
               <div className="bg-slate-50 p-4 rounded-3xl border border-slate-100 space-y-3">
                 <span className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center space-x-1.5">
                   <Sparkles className="w-3.5 h-3.5 text-rose-600" />
-                  <span>Productos Frecuentemente Comprados Juntos (Cross-Selling)</span>
+                  <span>Productos Frecuentemente Comprados Juntos</span>
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {juguete.venta_cruzada.map((rel) => (
-                    <div key={rel.id} className="flex items-center space-x-3 bg-white p-3 rounded-2xl border border-slate-200">
-                      <img src={rel.imagen_portada} alt={rel.nombre} className="w-14 h-14 object-contain rounded-xl bg-slate-50 p-1" />
-                      <div className="flex-1">
+                    <div
+                      key={rel.id}
+                      onClick={() => {
+                        if (alSeleccionarRelacionado) {
+                          alSeleccionarRelacionado(rel.id);
+                        }
+                      }}
+                      className={`flex items-center space-x-3 bg-white p-3 rounded-2xl border border-slate-200 transition ${
+                        alSeleccionarRelacionado ? 'cursor-pointer hover:border-rose-300 hover:shadow-md' : ''
+                      }`}
+                    >
+                      <img src={rel.imagen_portada} alt={rel.nombre} className="w-14 h-14 object-contain rounded-xl bg-slate-50 p-1 shrink-0" />
+                      <div className="flex-1 min-w-0">
                         <div className="text-[10px] text-rose-600 font-bold uppercase">{rel.marca}</div>
                         <div className="text-xs font-bold text-slate-900 line-clamp-1">{rel.nombre}</div>
-                        <div className="text-xs font-black text-slate-800 mt-0.5">S/ {Number(rel.precio_oferta || rel.precio_venta).toFixed(2)}</div>
+                        <div className="text-xs font-black text-slate-800 font-mono mt-0.5">
+                          S/ {Number(rel.precio_oferta || rel.precio_venta).toFixed(2)}
+                        </div>
                       </div>
+                      {alSeleccionarRelacionado && (
+                        <span className="text-[11px] font-bold text-rose-600 flex items-center space-x-0.5 shrink-0">
+                          <span>Ver</span>
+                          <ArrowRight className="w-3 h-3" />
+                        </span>
+                      )}
                     </div>
                   ))}
                 </div>
