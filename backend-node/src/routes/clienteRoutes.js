@@ -4,6 +4,8 @@ import * as ClienteController from '../controllers/clienteController.js';
 
 const router = Router();
 
+router.get('/estado-ruleta', autenticar, ClienteController.estadoRuleta);
+router.post('/girar-ruleta', autenticar, ClienteController.girarRuleta);
 router.get('/', autenticar, autorizarRoles('ADMINISTRADOR', 'CAJERO'), ClienteController.listar);
 router.get(
   '/buscar-documento',

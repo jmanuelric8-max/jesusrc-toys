@@ -3,6 +3,7 @@ import { apiFetch } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { TarjetaVip3D } from '../components/TarjetaVip3D';
+import { RuletaClubCard } from '../components/RuletaClubCard';
 import { 
   Tag, 
   Copy, 
@@ -88,6 +89,9 @@ export const MiClubView = ({ setVistaActual }) => {
           </button>
         </div>
       </div>
+
+      {/* Ruleta Diaria de Puntos Club */}
+      <RuletaClubCard onPremioGanado={refrescarPerfil} />
 
       {/* Cupones Promocionales Vigentes */}
       <div className="space-y-4">

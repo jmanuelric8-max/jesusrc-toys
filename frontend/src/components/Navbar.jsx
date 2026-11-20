@@ -3,13 +3,15 @@ import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useCart } from '../context/CartContext';
 import { apiFetch } from '../services/api';
+import { estaSilenciado, alternarSilencio, sonidoPop } from '../utils/soundEffects';
 import { SelectorEstiloMenu } from './SelectorEstiloMenu';
 import { 
   ShoppingBag, LogOut, Bell, AlertTriangle, 
-  FileText, Truck, Sun, Moon, ChevronDown, User
+  FileText, Truck, Sun, Moon, ChevronDown, User, Search,
+  Volume2, VolumeX
 } from 'lucide-react';
 
-export const Navbar = ({ vistaActual, setVistaActual }) => {
+export const Navbar = ({ vistaActual, setVistaActual, onAbrirSpotlight }) => {
   const { usuario, cerrarSesion } = useAuth();
   const { esOscuro, toggleTema } = useTheme();
   const { totalItems, setBolsaAbierta } = useCart();
@@ -19,6 +21,19 @@ export const Navbar = ({ vistaActual, setVistaActual }) => {
   const [menuAbierto, setMenuAbierto] = useState(null);
   const [alertas, setAlertas] = useState({ quiebres: 0, despachosPendientes: 0 });
   const [chatNoLeidos, setChatNoLeidos] = useState(0);
+  const [silenciado, setSilenciado] = useState(() => estaSilenciado());
+
+  useEffect(() => {
+    const handler = (e) => setSilenciado(e.detail);
+    window.addEventListener('cambio_silencio_toys', handler);
+    return () => window.removeEventListener('cambio_silencio_toys', handler);
+  }, []);
+
+  const handleToggleSonido = () => {
+    const nuevo = alternarSilencio();
+    setSilenciado(nuevo);
+    if (!nuevo) sonidoPop();
+  };
 
   useEffect(() => {
     apiFetch('/empresa/configuracion')
@@ -83,12 +98,14 @@ export const Navbar = ({ vistaActual, setVistaActual }) => {
   const esCliente = usuario?.rol_nombre === 'CLIENTE';
 
   const navegar = (vista) => {
+    sonidoPop();
     setMenuAbierto(null);
     setNotificacionesAbierto(false);
     setVistaActual(vista);
   };
 
   const handleCerrarSesion = async () => {
+    sonidoPop();
     await cerrarSesion();
     setVistaActual('catalogo');
   };
@@ -126,7 +143,7 @@ export const Navbar = ({ vistaActual, setVistaActual }) => {
       <div className="max-w-[1650px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-20 gap-3">
           
-          {/* Logo Dinámico de la Tienda */}
+          {/* Logo Dinámico */}
           <div
             className="flex items-center space-x-3 cursor-pointer shrink-0 group"
             onClick={() => navegar('catalogo')}
@@ -144,7 +161,7 @@ export const Navbar = ({ vistaActual, setVistaActual }) => {
             </div>
           </div>
 
-          {/* Menú Principal Limpio sin Scrollbar */}
+          {/* Menú Principal */}
           <nav className="flex items-center flex-wrap gap-1.5 py-2">
             <button onClick={() => navegar('catalogo')} className={claseBotonNav(vistaActual === 'catalogo')}>
               <span>🧸 Catálogo</span>
@@ -193,7 +210,6 @@ export const Navbar = ({ vistaActual, setVistaActual }) => {
               </button>
             ))}
 
-            {/* Desplegables ordenados para Administrador */}
             {esAdmin && (
               <>
                 <div className="relative">
@@ -281,7 +297,36 @@ export const Navbar = ({ vistaActual, setVistaActual }) => {
           {/* Herramientas Derecha */}
           <div className="flex items-center space-x-2 shrink-0">
             <button
-              onClick={() => setBolsaAbierta(true)}
+              type="button"
+              onClick={onAbrirSpotlight}
+              className="flex items-center space-x-1.5 px-3 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white transition border border-slate-800 text-xs font-bold cursor-pointer"
+              title="Buscador rápido (Ctrl + K)"
+            >
+              <Search className="w-3.5 h-3.5 text-rose-400" />
+              <span className="hidden xl:inline font-mono text-[10px] bg-slate-800 px-1.5 py-0.5 rounded">
+                Ctrl+K
+              </span>
+            </button>
+
+            {/* Alternador de Sonido */}
+            <button
+              type="button"
+              onClick={handleToggleSonido}
+              className="p-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white transition border border-slate-800 cursor-pointer"
+              title={silenciado ? 'Activar efectos de sonido' : 'Silenciar efectos de sonido'}
+            >
+              {silenciado ? (
+                <VolumeX className="w-4 h-4 text-slate-500" />
+              ) : (
+                <Volume2 className="w-4 h-4 text-rose-400" />
+              )}
+            </button>
+
+            <button
+              onClick={() => {
+                sonidoPop();
+                setBolsaAbierta(true);
+              }}
               className="p-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white transition border border-slate-800 relative cursor-pointer"
               title="Abrir Mi Bolsa de Compras"
             >
@@ -296,7 +341,10 @@ export const Navbar = ({ vistaActual, setVistaActual }) => {
             <SelectorEstiloMenu />
 
             <button
-              onClick={toggleTema}
+              onClick={() => {
+                sonidoPop();
+                toggleTema();
+              }}
               className="p-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-amber-400 transition border border-slate-800 cursor-pointer"
               title={esOscuro ? 'Cambiar a Modo Claro' : 'Cambiar a Modo Oscuro'}
             >
@@ -306,7 +354,10 @@ export const Navbar = ({ vistaActual, setVistaActual }) => {
             {usuario && (esAdmin || esCajero || esAlmacenero) && (
               <div className="relative">
                 <button
-                  onClick={() => setNotificacionesAbierto(!notificacionesAbierto)}
+                  onClick={() => {
+                    sonidoPop();
+                    setNotificacionesAbierto(!notificacionesAbierto);
+                  }}
                   className="p-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white transition border border-slate-800 relative cursor-pointer"
                   title="Centro de Alertas"
                 >

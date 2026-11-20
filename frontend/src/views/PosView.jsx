@@ -1,6 +1,7 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { apiFetch } from '../services/api';
 import confetti from 'canvas-confetti';
+import { useToast } from '../context/ToastContext';
 import { ModalEscanerPos } from '../components/ModalEscanerPos';
 import { ModalTicketPos } from '../components/ModalTicketPos';
 import { ModalProformaPos } from '../components/ModalProformaPos';
@@ -11,7 +12,10 @@ import {
 } from 'lucide-react';
 
 export const PosView = () => {
+  const { mostrarToast } = useToast();
+
   const [catalogo, setCatalogo] = useState([]);
+  const [empresa, setEmpresa] = useState(null);
   const [carrito, setCarrito] = useState([]);
   const [codigoBarras, setCodigoBarras] = useState('');
   const [dniBusqueda, setDniBusqueda] = useState('');
@@ -30,9 +34,6 @@ export const PosView = () => {
   const [proformaEmitida, setProformaEmitida] = useState(null);
 
   const [modalCamaraAbierto, setModalCamaraAbierto] = useState(false);
-  const videoRef = useRef(null);
-  const streamRef = useRef(null);
-  const [errorCamara, setErrorCamara] = useState('');
 
   const [modalRegistroRapidoAbierto, setModalRegistroRapidoAbierto] = useState(false);
   const [regNombres, setRegNombres] = useState('');
@@ -42,8 +43,11 @@ export const PosView = () => {
   const [errorRegistroRapido, setErrorRegistroRapido] = useState('');
 
   useEffect(() => {
-    apiFetch('/juguetes').then(res => {
+    apiFetch('/juguetes').then((res) => {
       if (res.exito) setCatalogo(res.datos);
+    });
+    apiFetch('/empresa/configuracion').then((res) => {
+      if (res.exito) setEmpresa(res.datos);
     });
   }, []);
 
@@ -60,77 +64,82 @@ export const PosView = () => {
       gain.connect(audioCtx.destination);
       osc.start();
       osc.stop(audioCtx.currentTime + 0.09);
-    } catch (e) {}
+    } catch {}
   };
 
-  const iniciarCamara = async () => {
-    setErrorCamara('');
-    setModalCamaraAbierto(true);
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'environment', width: { ideal: 640 }, height: { ideal: 480 } }
-      });
-      streamRef.current = stream;
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        videoRef.current.play();
-      }
-    } catch (err) {
-      setErrorCamara('No se pudo acceder a la cámara web. Verifique los permisos de su navegador.');
+  const handleDetectarCodigo = async (codigoRaw) => {
+    const codigo = String(codigoRaw || '').trim();
+    if (!codigo) return;
+
+    reproducirBip();
+
+    // 1. ¿Es el código QR de una Tarjeta VIP 3D? (Formato: DOC|CODIGO|NIVEL)
+    if (codigo.includes('|')) {
+      const partes = codigo.split('|');
+      const doc = partes[0].trim();
+      try {
+        const res = await apiFetch(`/clientes/buscar-documento?doc=${encodeURIComponent(doc)}`);
+        if (res.exito && res.datos) {
+          setCliente(res.datos);
+          setDniBusqueda(doc);
+          setClienteNoEncontrado(false);
+          setModalCamaraAbierto(false);
+          mostrarToast(`👑 Cliente VIP vinculado por QR: ${res.datos.nombres} (${res.datos.nivel_fidelidad})`, 'exito');
+          return;
+        }
+      } catch {}
     }
-  };
 
-  const detenerCamara = () => {
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach(track => track.stop());
-      streamRef.current = null;
-    }
-    setModalCamaraAbierto(false);
-  };
-
-  const seleccionarPorCodigo = (codigo) => {
+    // 2. ¿Es el código de barras o SKU de un producto?
     const producto = catalogo.find(
-      j => j.codigo_barras === codigo || j.codigo_sku.toUpperCase() === codigo.toUpperCase()
+      (j) => j.codigo_barras === codigo || j.codigo_sku.toUpperCase() === codigo.toUpperCase()
     );
 
     if (producto) {
-      reproducirBip();
       agregarAlCarrito(producto);
-      detenerCamara();
-    } else {
-      alert('Código no localizado en el catálogo.');
+      mostrarToast(`📦 ${producto.nombre} agregado a la venta`, 'exito');
+      return;
     }
+
+    // 3. Si tiene 8 dígitos numéricos, buscar si es un DNI de cliente
+    if (/^[0-9]{8}$/.test(codigo)) {
+      try {
+        const res = await apiFetch(`/clientes/buscar-documento?doc=${codigo}`);
+        if (res.exito && res.datos) {
+          setCliente(res.datos);
+          setDniBusqueda(codigo);
+          setClienteNoEncontrado(false);
+          setModalCamaraAbierto(false);
+          mostrarToast(`👤 Cliente identificado: ${res.datos.nombres}`, 'exito');
+          return;
+        }
+      } catch {}
+    }
+
+    mostrarToast(`Código "${codigo}" no registrado en productos ni clientes.`, 'aviso');
   };
 
-  const agregarPorCodigo = (e) => {
+  const agregarPorCodigoManual = (e) => {
     e.preventDefault();
     if (!codigoBarras.trim()) return;
-
-    const producto = catalogo.find(
-      j => j.codigo_barras === codigoBarras.trim() || j.codigo_sku.toUpperCase() === codigoBarras.trim().toUpperCase()
-    );
-
-    if (producto) {
-      agregarAlCarrito(producto);
-      setCodigoBarras('');
-      reproducirBip();
-    } else {
-      alert('Producto no localizado con el código suministrado.');
-    }
+    handleDetectarCodigo(codigoBarras.trim());
+    setCodigoBarras('');
   };
 
   const agregarAlCarrito = (producto) => {
-    setCarrito(prev => {
-      const existe = prev.find(item => item.id === producto.id);
+    setCarrito((prev) => {
+      const existe = prev.find((item) => item.id === producto.id);
       if (existe) {
         if (existe.cantidad >= producto.stock_actual) {
-          alert(`Stock insuficiente. Solo quedan ${producto.stock_actual} unidades.`);
+          mostrarToast(`Stock insuficiente. Solo quedan ${producto.stock_actual} unidades.`, 'aviso');
           return prev;
         }
-        return prev.map(item => item.id === producto.id ? { ...item, cantidad: item.cantidad + 1 } : item);
+        return prev.map((item) =>
+          item.id === producto.id ? { ...item, cantidad: item.cantidad + 1 } : item
+        );
       }
       if (producto.stock_actual <= 0) {
-        alert('Este producto no cuenta con unidades disponibles en almacén.');
+        mostrarToast('Este producto no cuenta con unidades disponibles en almacén.', 'aviso');
         return prev;
       }
       return [...prev, { ...producto, cantidad: 1 }];
@@ -139,18 +148,22 @@ export const PosView = () => {
   };
 
   const modificarCantidad = (id, delta) => {
-    setCarrito(prev => prev.map(item => {
-      if (item.id === id) {
-        const nuevaCant = item.cantidad + delta;
-        if (nuevaCant <= 0) return null;
-        if (nuevaCant > item.stock_actual) {
-          alert('Stock máximo alcanzado.');
+    setCarrito((prev) =>
+      prev
+        .map((item) => {
+          if (item.id === id) {
+            const nuevaCant = item.cantidad + delta;
+            if (nuevaCant <= 0) return null;
+            if (nuevaCant > item.stock_actual) {
+              mostrarToast('Stock máximo alcanzado.', 'aviso');
+              return item;
+            }
+            return { ...item, cantidad: nuevaCant };
+          }
           return item;
-        }
-        return { ...item, cantidad: nuevaCant };
-      }
-      return item;
-    }).filter(Boolean));
+        })
+        .filter(Boolean)
+    );
   };
 
   const buscarCliente = async (e) => {
@@ -204,7 +217,7 @@ export const PosView = () => {
         setRegNombres('');
         setRegApellidos('');
         setRegTelefono('');
-        alert(`¡Cliente ${payload.nombres} registrado con 50 Puntos Club de bienvenida!`);
+        mostrarToast(`¡Cliente ${payload.nombres} registrado con 50 Puntos de bienvenida!`, 'exito');
       }
     } catch (err) {
       setErrorRegistroRapido(err.message || 'Error al registrar cliente.');
@@ -213,15 +226,27 @@ export const PosView = () => {
     }
   };
 
-  const subtotalVenta = carrito.reduce((sum, item) => sum + (Number(item.precio_oferta || item.precio_venta) * item.cantidad), 0);
-  const solesPorPunto = 0.05;
+  const subtotalVenta = carrito.reduce(
+    (sum, item) => sum + Number(item.precio_oferta || item.precio_venta) * item.cantidad,
+    0
+  );
+  const solesPorPunto = Number(empresa?.soles_por_punto || 0.05);
   const puntosDisponibles = cliente ? Number(cliente.puntos_club) : 0;
-  const descuentoPuntos = (usarPuntos && cliente) ? Math.min(puntosDisponibles * solesPorPunto, subtotalVenta - descuentoCupon) : 0;
+  const descuentoPuntos =
+    usarPuntos && cliente
+      ? Math.min(puntosDisponibles * solesPorPunto, subtotalVenta - descuentoCupon)
+      : 0;
   const totalPagar = Math.max(0, subtotalVenta - descuentoCupon - descuentoPuntos);
-  const vuelto = metodoPago === 'EFECTIVO' && Number(montoRecibido) >= totalPagar ? (Number(montoRecibido) - totalPagar) : 0;
+  const vuelto =
+    metodoPago === 'EFECTIVO' && Number(montoRecibido) >= totalPagar
+      ? Number(montoRecibido) - totalPagar
+      : 0;
 
   const emitirProforma = () => {
-    if (carrito.length === 0) return alert('Agregue al menos un producto para emitir la cotización.');
+    if (carrito.length === 0) {
+      mostrarToast('Agregue al menos un producto para emitir la cotización.', 'aviso');
+      return;
+    }
     const correlativoCotizacion = 'COT-2026-' + String(Math.floor(Math.random() * 90000) + 10000);
     setProformaEmitida({
       codigo: correlativoCotizacion,
@@ -237,12 +262,17 @@ export const PosView = () => {
   };
 
   const procesarVenta = async () => {
-    if (carrito.length === 0) return alert('La bolsa POS se encuentra vacía.');
+    if (carrito.length === 0) {
+      mostrarToast('La bolsa POS se encuentra vacía.', 'aviso');
+      return;
+    }
     if (metodoPago === 'EFECTIVO' && Number(montoRecibido) < totalPagar) {
-      return alert('El monto recibido es menor al total a pagar.');
+      mostrarToast('El monto recibido es menor al total a pagar.', 'aviso');
+      return;
     }
     if (['YAPE', 'PLIN', 'TARJETA_POS'].includes(metodoPago) && !numeroOperacion.trim()) {
-      return alert('Ingrese el número de operación bancario / voucher.');
+      mostrarToast('Ingrese el número de operación bancario / voucher.', 'aviso');
+      return;
     }
 
     setCargandoVenta(true);
@@ -254,8 +284,8 @@ export const PosView = () => {
         metodo_pago: metodoPago,
         numero_operacion: numeroOperacion,
         cupon_codigo: descuentoCupon > 0 ? codigoCupon : null,
-        canjear_puntos: (usarPuntos && cliente) ? Math.ceil(descuentoPuntos / solesPorPunto) : 0,
-        items: carrito.map(item => ({ juguete_id: item.id, cantidad: item.cantidad }))
+        canjear_puntos: usarPuntos && cliente ? Math.ceil(descuentoPuntos / solesPorPunto) : 0,
+        items: carrito.map((item) => ({ juguete_id: item.id, cantidad: item.cantidad }))
       };
 
       const res = await apiFetch('/ventas/crear', {
@@ -264,7 +294,7 @@ export const PosView = () => {
       });
 
       if (res.exito) {
-        confetti({ particleCount: 120, spread: 70, origin: { y: 0.6 } });
+        confetti({ particleCount: 130, spread: 75, origin: { y: 0.6 } });
 
         setTicketEmitido({
           comprobante: res.datos.comprobante_correlativo,
@@ -290,10 +320,10 @@ export const PosView = () => {
         setNumeroOperacion('');
         setUsarPuntos(false);
 
-        apiFetch('/juguetes').then(r => r.exito && setCatalogo(r.datos));
+        apiFetch('/juguetes').then((r) => r.exito && setCatalogo(r.datos));
       }
     } catch (err) {
-      alert(err.message || 'Error procesando la venta POS.');
+      mostrarToast(err.message || 'Error procesando la venta POS.', 'error');
     } finally {
       setCargandoVenta(false);
     }
@@ -304,7 +334,7 @@ export const PosView = () => {
       {/* Barra de Entrada de Código de Barras y Cámara */}
       <div className="bg-slate-900 text-white p-6 rounded-3xl shadow-xl flex flex-col md:flex-row items-center justify-between gap-4">
         <div className="flex items-center space-x-3">
-          <div className="p-3 bg-rose-600 rounded-2xl">
+          <div className="p-3 bg-rose-600 rounded-2xl shadow-lg shadow-rose-600/30">
             <Barcode className="w-6 h-6" />
           </div>
           <div>
@@ -314,13 +344,13 @@ export const PosView = () => {
         </div>
 
         <div className="flex items-center space-x-2 w-full md:w-auto">
-          <form onSubmit={agregarPorCodigo} className="flex-1 md:w-80 flex space-x-2">
+          <form onSubmit={agregarPorCodigoManual} className="flex-1 md:w-80 flex space-x-2">
             <input
               type="text"
               placeholder="Escanear código de barras o SKU..."
               value={codigoBarras}
               onChange={(e) => setCodigoBarras(e.target.value)}
-              className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500 font-mono"
+              className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white placeholder-slate-400 font-mono"
               autoFocus
             />
             <button type="submit" className="px-4 py-2.5 bg-rose-600 hover:bg-rose-700 rounded-xl text-xs font-bold transition cursor-pointer">
@@ -330,7 +360,7 @@ export const PosView = () => {
 
           <button
             type="button"
-            onClick={iniciarCamara}
+            onClick={() => setModalCamaraAbierto(true)}
             className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition flex items-center space-x-1.5 shrink-0 shadow-md cursor-pointer"
           >
             <Camera className="w-4 h-4" />
@@ -344,14 +374,14 @@ export const PosView = () => {
         <div className="lg:col-span-2 bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
           <h3 className="font-extrabold text-sm text-slate-800">Selección Rápida de Catálogo</h3>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 max-h-[500px] overflow-y-auto pr-2">
-            {catalogo.map(j => (
+            {catalogo.map((j) => (
               <div
                 key={j.id}
                 onClick={() => agregarAlCarrito(j)}
-                className="p-3 rounded-2xl border border-slate-100 hover:border-rose-400 hover:shadow-md cursor-pointer transition flex flex-col justify-between bg-slate-50/50 group"
+                className="toy-card-elevate p-3 rounded-2xl border border-slate-100 cursor-pointer transition flex flex-col justify-between bg-slate-50/50 group"
               >
                 <div className="h-24 bg-white rounded-xl overflow-hidden mb-2 flex items-center justify-center p-1">
-                  <img src={j.imagen_portada} alt={j.nombre} className="h-full object-cover group-hover:scale-105 transition" />
+                  <img src={j.imagen_portada} alt={j.nombre} className="h-full object-contain group-hover:scale-105 transition" />
                 </div>
                 <div>
                   <div className="text-[10px] font-bold text-rose-600 uppercase tracking-wider">{j.marca}</div>
@@ -368,7 +398,7 @@ export const PosView = () => {
         <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-5 flex flex-col justify-between">
           <div className="space-y-4">
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">Vincular Cliente (DNI / CE / RUC)</label>
+              <label className="block text-xs font-bold text-slate-700 mb-1">Vincular Cliente (DNI / QR VIP)</label>
               <form onSubmit={buscarCliente} className="flex space-x-2">
                 <input
                   type="text"
@@ -417,7 +447,7 @@ export const PosView = () => {
               {carrito.length === 0 ? (
                 <div className="text-center py-6 text-slate-400 text-xs">Escanee o seleccione productos</div>
               ) : (
-                carrito.map(item => (
+                carrito.map((item) => (
                   <div key={item.id} className="flex items-center justify-between text-xs bg-white p-2 rounded-xl shadow-xs border border-slate-100">
                     <div className="flex-1 pr-2">
                       <div className="font-bold text-slate-800 line-clamp-1">{item.nombre}</div>
@@ -436,7 +466,7 @@ export const PosView = () => {
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">Tipo de Comprobante</label>
               <div className="grid grid-cols-3 gap-1.5">
-                {['BOLETA', 'FACTURA', 'TICKET_POS'].map(tipo => (
+                {['BOLETA', 'FACTURA', 'TICKET_POS'].map((tipo) => (
                   <button
                     key={tipo}
                     type="button"
@@ -546,15 +576,14 @@ export const PosView = () => {
 
       <ModalEscanerPos
         abierto={modalCamaraAbierto}
-        videoRef={videoRef}
-        errorCamara={errorCamara}
         catalogo={catalogo}
-        onDetenerCamara={detenerCamara}
-        onSeleccionarPorCodigo={seleccionarPorCodigo}
+        alCerrar={() => setModalCamaraAbierto(false)}
+        alDetectarCodigo={handleDetectarCodigo}
       />
 
       <ModalTicketPos
         ticket={ticketEmitido}
+        empresa={empresa}
         onCerrar={() => setTicketEmitido(null)}
       />
 

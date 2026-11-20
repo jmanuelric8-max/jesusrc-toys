@@ -20,6 +20,15 @@ export const ChatView = () => {
   const [enviando, setEnviando] = useState(false);
   const [errorChat, setErrorChat] = useState('');
 
+  // Detectar si vino con borrador de consulta desde la ficha técnica de un juguete
+  useEffect(() => {
+    const borrador = sessionStorage.getItem('chat_borrador_mensaje');
+    if (borrador) {
+      setNuevoMensaje(borrador);
+      sessionStorage.removeItem('chat_borrador_mensaje');
+    }
+  }, []);
+
   useEffect(() => {
     if (!usuario) return;
     cargarBandeja();
@@ -33,7 +42,7 @@ export const ChatView = () => {
       if (res.exito && res.datos) {
         setErrorChat('');
         setConversaciones(res.datos);
-        setConversacionActiva(prev => {
+        setConversacionActiva((prev) => {
           if (!prev && res.datos.length > 0 && window.innerWidth >= 768) {
             return res.datos[0];
           }
@@ -58,7 +67,7 @@ export const ChatView = () => {
     try {
       const res = await apiFetch(`/chat/mensajes?conversacion_id=${convId}`);
       if (res.exito && res.datos) {
-        setMensajes(prev => {
+        setMensajes((prev) => {
           if (JSON.stringify(prev) !== JSON.stringify(res.datos)) {
             return res.datos;
           }

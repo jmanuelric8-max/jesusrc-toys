@@ -44,9 +44,17 @@ export const CatalogoHeroBanner = ({ puedeEditarCatalogo, onNuevoProductoClick }
         background: `linear-gradient(120deg, #090D1A 10%, ${estiloActual.hex1}CC 65%, ${estiloActual.hex2} 100%)`
       }}
     >
-      {/* Círculos decorativos de juguetería con animación suave */}
+      {/* Esferas decorativas */}
       <div className="absolute -right-12 -top-12 w-52 h-52 rounded-full bg-white/10 blur-2xl pointer-events-none animate-float-slow" />
       <div className="absolute left-1/2 -bottom-16 w-40 h-40 rounded-full bg-white/10 blur-xl pointer-events-none" />
+
+      {/* Destellos y estrellas centelleantes flotantes */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden">
+        <span className="absolute top-6 left-1/4 text-amber-300/60 text-lg animate-pulse" style={{ animationDuration: '2.4s' }}>✨</span>
+        <span className="absolute bottom-8 left-1/3 text-white/50 text-xs animate-ping" style={{ animationDuration: '3.6s' }}>★</span>
+        <span className="absolute top-12 right-1/3 text-amber-200/50 text-sm animate-pulse" style={{ animationDuration: '2.8s' }}>✨</span>
+        <span className="absolute bottom-6 right-20 text-rose-300/60 text-base animate-pulse" style={{ animationDuration: '2.1s' }}>★</span>
+      </div>
 
       <div className="relative z-10 max-w-2xl space-y-2.5">
         <span className="inline-flex items-center space-x-2 bg-white/15 backdrop-blur-md text-white border border-white/25 px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider shadow-sm">

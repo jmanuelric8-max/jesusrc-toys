@@ -6,6 +6,8 @@ import { CartProvider, useCart } from './context/CartContext';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { BolsaDrawerWeb } from './components/BolsaDrawerWeb';
+import { ModalSpotlight } from './components/ModalSpotlight';
+import { ModalDetalleJuguete } from './components/ModalDetalleJuguete';
 import { CatalogoView } from './views/CatalogoView';
 import { MisPedidosView } from './views/MisPedidosView';
 import { LoginModal } from './views/LoginModal';
@@ -35,6 +37,20 @@ function AppContent({ vistaActual, setVistaActual, loginModalAbierto, setLoginMo
   const { usuario } = useAuth();
   const { bolsaAbierta } = useCart();
 
+  const [spotlightAbierto, setSpotlightAbierto] = useState(false);
+  const [jugueteSpotlightId, setJugueteSpotlightId] = useState(null);
+
+  useEffect(() => {
+    const manejarTecla = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setSpotlightAbierto((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', manejarTecla);
+    return () => window.removeEventListener('keydown', manejarTecla);
+  }, []);
+
   useEffect(() => {
     const vistasPrivadas = [
       'pos', 'ventas', 'clientes', 'despachos', 'kardex', 'compras',
@@ -53,6 +69,7 @@ function AppContent({ vistaActual, setVistaActual, loginModalAbierto, setLoginMo
       <div>
         <Navbar
           vistaActual={vistaActual}
+          onAbrirSpotlight={() => setSpotlightAbierto(true)}
           setVistaActual={(vista) => {
             if (vista === 'login') {
               setLoginModalAbierto(true);
@@ -63,7 +80,7 @@ function AppContent({ vistaActual, setVistaActual, loginModalAbierto, setLoginMo
         />
 
         <main className="max-w-[1650px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          {vistaActual === 'catalogo' && <CatalogoView />}
+          {vistaActual === 'catalogo' && <CatalogoView setVistaActual={setVistaActual} />}
           {vistaActual === 'mis-pedidos' && usuario && <MisPedidosView setVistaActual={setVistaActual} />}
           {vistaActual === 'club' && usuario && <MiClubView setVistaActual={setVistaActual} />}
           {vistaActual === 'sesiones' && usuario && <SesionesView />}
@@ -90,6 +107,21 @@ function AppContent({ vistaActual, setVistaActual, loginModalAbierto, setLoginMo
       </div>
 
       <BolsaDrawerWeb onRequiereLogin={() => setLoginModalAbierto(true)} />
+
+      <ModalSpotlight
+        abierto={spotlightAbierto}
+        alCerrar={() => setSpotlightAbierto(false)}
+        usuario={usuario}
+        setVistaActual={setVistaActual}
+        alSeleccionarJuguete={(id) => setJugueteSpotlightId(id)}
+      />
+
+      <ModalDetalleJuguete
+        abierto={jugueteSpotlightId !== null}
+        alCerrar={() => setJugueteSpotlightId(null)}
+        jugueteId={jugueteSpotlightId}
+        alConsultarEnChat={() => setVistaActual('chat')}
+      />
 
       <LoginModal
         abierto={loginModalAbierto}

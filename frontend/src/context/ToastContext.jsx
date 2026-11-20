@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import confetti from 'canvas-confetti';
 import { CheckCircle2, AlertCircle, AlertTriangle, Info, X } from 'lucide-react';
+import { sonidoPop, sonidoExito, sonidoCampana, sonidoAviso } from '../utils/soundEffects';
 
 const ToastContext = createContext();
 
@@ -24,7 +25,8 @@ function detectarTipoMensaje(texto = '') {
     t.includes('aplicado') ||
     t.includes('guardado') ||
     t.includes('agregado') ||
-    t.includes('conciliado')
+    t.includes('conciliado') ||
+    t.includes('ganaste')
   ) {
     return 'exito';
   }
@@ -85,6 +87,15 @@ export const ToastProvider = ({ children }) => {
       const id = Date.now() + Math.random();
       const tipoFinal = tipo || detectarTipoMensaje(String(mensaje));
 
+      // Emisión de efecto sonoro sintetizado según la acción
+      if (tipoFinal === 'exito') {
+        sonidoExito();
+      } else if (tipoFinal === 'error' || tipoFinal === 'aviso') {
+        sonidoAviso();
+      } else {
+        sonidoPop();
+      }
+
       setToasts((prev) => [...prev.slice(-3), { id, mensaje: String(mensaje), tipo: tipoFinal }]);
 
       setTimeout(() => {
@@ -96,6 +107,7 @@ export const ToastProvider = ({ children }) => {
 
   const lanzarConfeti = useCallback((suave = false) => {
     try {
+      sonidoCampana();
       confetti({
         particleCount: suave ? 45 : 130,
         spread: suave ? 55 : 85,
@@ -104,7 +116,6 @@ export const ToastProvider = ({ children }) => {
     } catch (e) {}
   }, []);
 
-  // Reemplaza los alert() nativos del navegador en toda la plataforma por Toasts elegantes
   useEffect(() => {
     const alertOriginal = window.alert;
     window.alert = (msg) => {

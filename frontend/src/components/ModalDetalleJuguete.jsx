@@ -5,10 +5,15 @@ import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 import { 
   X, Star, ShieldCheck, MessageSquare, Send, 
-  Sparkles, ShoppingBag, Plus, Minus, Lock, ZoomIn 
+  Sparkles, ShoppingBag, Plus, Minus, Lock, ZoomIn, MessageCircle
 } from 'lucide-react';
 
-export const ModalDetalleJuguete = ({ abierto, alCerrar, jugueteId }) => {
+export const ModalDetalleJuguete = ({
+  abierto,
+  alCerrar,
+  jugueteId,
+  alConsultarEnChat
+}) => {
   const { usuario } = useAuth();
   const { agregarAlCarrito, setBolsaAbierta } = useCart();
   const { mostrarToast } = useToast();
@@ -49,9 +54,7 @@ export const ModalDetalleJuguete = ({ abierto, alCerrar, jugueteId }) => {
     try {
       const res = await apiFetch(`/resenas?juguete_id=${jugueteId}`);
       if (res.exito) setResenasData(res.datos);
-    } catch (err) {
-      console.error(err);
-    }
+    } catch (err) {}
   };
 
   const handleEnviarResena = async (e) => {
@@ -81,6 +84,26 @@ export const ModalDetalleJuguete = ({ abierto, alCerrar, jugueteId }) => {
     }
   };
 
+  const handleConsultarChat = () => {
+    if (!usuario) {
+      mostrarToast('Inicia sesión o crea una cuenta para conversar por chat con un asesor.', 'aviso');
+      return;
+    }
+    if (!juguete) return;
+
+    const precio = Number(juguete.precio_oferta || juguete.precio_venta).toFixed(2);
+    const mensajeAutogenerado = `¡Hola! Deseo consultar sobre el juguete *${juguete.nombre}* (${juguete.marca}, SKU: ${juguete.codigo_sku}) con precio de S/ ${precio}. ¿Tienen stock disponible para entrega inmediata?`;
+
+    sessionStorage.setItem('chat_borrador_mensaje', mensajeAutogenerado);
+    alCerrar();
+
+    if (alConsultarEnChat) {
+      alConsultarEnChat(mensajeAutogenerado);
+    } else {
+      mostrarToast('💬 Consulta cargada en el chat con la tienda.', 'info');
+    }
+  };
+
   if (!abierto) return null;
 
   return (
@@ -101,7 +124,7 @@ export const ModalDetalleJuguete = ({ abierto, alCerrar, jugueteId }) => {
         ) : juguete ? (
           <>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
-              {/* Foto con Lupa Interactiva HD al pasar el mouse */}
+              {/* Foto con Lupa Interactiva HD */}
               <div
                 className="h-80 sm:h-96 bg-slate-50 rounded-3xl overflow-hidden relative border border-slate-200 flex items-center justify-center p-4 cursor-zoom-in"
                 onMouseMove={(e) => {
@@ -180,35 +203,48 @@ export const ModalDetalleJuguete = ({ abierto, alCerrar, jugueteId }) => {
                   </div>
                 </div>
 
-                <div className="pt-2 flex items-center space-x-3">
-                  <div className="flex items-center space-x-2 bg-slate-100 p-1.5 rounded-xl border border-slate-200">
+                {/* Acciones: Cantidad + Comprar + Consultar por Chat */}
+                <div className="pt-2 space-y-2">
+                  <div className="flex items-center space-x-3">
+                    <div className="flex items-center space-x-2 bg-slate-100 p-1.5 rounded-xl border border-slate-200">
+                      <button
+                        onClick={() => setCantidad(Math.max(1, cantidad - 1))}
+                        className="p-1.5 bg-white hover:bg-slate-200 rounded-lg transition cursor-pointer text-slate-700"
+                      >
+                        <Minus className="w-3.5 h-3.5" />
+                      </button>
+                      <span className="w-6 text-center text-xs font-black">{cantidad}</span>
+                      <button
+                        onClick={() => setCantidad(Math.min(juguete.stock_actual, cantidad + 1))}
+                        className="p-1.5 bg-white hover:bg-slate-200 rounded-lg transition cursor-pointer text-slate-700"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+
                     <button
-                      onClick={() => setCantidad(Math.max(1, cantidad - 1))}
-                      className="p-1.5 bg-white hover:bg-slate-200 rounded-lg transition cursor-pointer text-slate-700"
+                      onClick={() => {
+                        agregarAlCarrito(juguete, cantidad);
+                        mostrarToast(`🛍️ ${cantidad}x "${juguete.nombre}" agregado a tu bolsa`, 'exito');
+                        alCerrar();
+                        setBolsaAbierta(true);
+                      }}
+                      disabled={juguete.stock_actual <= 0}
+                      className="flex-1 py-3 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-black uppercase tracking-wider transition shadow-lg shadow-rose-600/30 flex items-center justify-center space-x-2 disabled:opacity-50 cursor-pointer"
                     >
-                      <Minus className="w-3.5 h-3.5" />
-                    </button>
-                    <span className="w-6 text-center text-xs font-black">{cantidad}</span>
-                    <button
-                      onClick={() => setCantidad(Math.min(juguete.stock_actual, cantidad + 1))}
-                      className="p-1.5 bg-white hover:bg-slate-200 rounded-lg transition cursor-pointer text-slate-700"
-                    >
-                      <Plus className="w-3.5 h-3.5" />
+                      <ShoppingBag className="w-4 h-4" />
+                      <span>{juguete.stock_actual <= 0 ? 'Sin Stock' : 'Agregar a Mi Bolsa'}</span>
                     </button>
                   </div>
 
+                  {/* Botón Consultar por Chat */}
                   <button
-                    onClick={() => {
-                      agregarAlCarrito(juguete, cantidad);
-                      mostrarToast(`🛍️ ${cantidad}x "${juguete.nombre}" agregado a tu bolsa`, 'exito');
-                      alCerrar();
-                      setBolsaAbierta(true);
-                    }}
-                    disabled={juguete.stock_actual <= 0}
-                    className="flex-1 py-3 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-black uppercase tracking-wider transition shadow-lg shadow-rose-600/30 flex items-center justify-center space-x-2 disabled:opacity-50 cursor-pointer"
+                    type="button"
+                    onClick={handleConsultarChat}
+                    className="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition flex items-center justify-center space-x-2 cursor-pointer shadow-sm"
                   >
-                    <ShoppingBag className="w-4 h-4" />
-                    <span>{juguete.stock_actual <= 0 ? 'Sin Stock' : 'Agregar a Mi Bolsa'}</span>
+                    <MessageCircle className="w-4 h-4 text-emerald-400" />
+                    <span>💬 Consultar este juguete por Chat con un Asesor</span>
                   </button>
                 </div>
 

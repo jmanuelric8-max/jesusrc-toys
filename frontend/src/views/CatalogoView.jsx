@@ -6,12 +6,15 @@ import { useToast } from '../context/ToastContext';
 import { CatalogoHeroBanner } from '../components/CatalogoHeroBanner';
 import { CintaMarcasOficiales } from '../components/CintaMarcasOficiales';
 import { CatalogoSkeletonGrid } from '../components/CatalogoSkeletonGrid';
+import { BarraFlotanteComparador } from '../components/BarraFlotanteComparador';
+import { ModalComparadorJuguetes } from '../components/ModalComparadorJuguetes';
+import { ModalAsistenteRegalo } from '../components/ModalAsistenteRegalo';
 import { ModalDetalleJuguete } from '../components/ModalDetalleJuguete';
 import { ModalNuevoJuguete } from '../components/ModalNuevoJuguete';
 import { ModalEditarFotoJuguete } from '../components/ModalEditarFotoJuguete';
 import { ModalEditarJuguete } from '../components/ModalEditarJuguete';
 import { 
-  Search, AlertTriangle, Star, Eye, Heart, 
+  Search, AlertTriangle, Star, Eye, Heart, Gift, Scale,
   CheckCircle2, ShoppingBag, Camera, Pencil, Flame, Sparkles
 } from 'lucide-react';
 
@@ -26,7 +29,7 @@ function obtenerEmojiCategoria(nombre = '') {
   return '🧸';
 }
 
-export const CatalogoView = () => {
+export const CatalogoView = ({ setVistaActual }) => {
   const { usuario } = useAuth();
   const { agregarAlCarrito, setBolsaAbierta } = useCart();
   const { mostrarToast } = useToast();
@@ -44,8 +47,12 @@ export const CatalogoView = () => {
   const [cargando, setCargando] = useState(true);
   const [deseosSet, setDeseosSet] = useState(new Set());
 
+  const [compararLista, setCompararLista] = useState([]);
+  const [modalComparadorAbierto, setModalComparadorAbierto] = useState(false);
+
   const [jugueteSeleccionadoId, setJugueteSeleccionadoId] = useState(null);
   const [modalAbierto, setModalAbierto] = useState(false);
+  const [asistenteAbierto, setAsistenteAbierto] = useState(false);
   const [modalNuevoJugueteAbierto, setModalNuevoJugueteAbierto] = useState(false);
   const [jugueteEditarFoto, setJugueteEditarFoto] = useState(null);
   const [jugueteEditarDatos, setJugueteEditarDatos] = useState(null);
@@ -109,6 +116,22 @@ export const CatalogoView = () => {
       }
     } catch (err) {
       mostrarToast(err.message || 'Inicia sesión para guardar favoritos.', 'error');
+    }
+  };
+
+  const toggleComparar = (juguete, e) => {
+    e.stopPropagation();
+    const yaEsta = compararLista.some((item) => item.id === juguete.id);
+    if (yaEsta) {
+      setCompararLista((prev) => prev.filter((item) => item.id !== juguete.id));
+      mostrarToast(`⚖️ "${juguete.nombre}" removido de la comparativa.`, 'info');
+    } else {
+      if (compararLista.length >= 4) {
+        mostrarToast('Puedes comparar hasta un máximo de 4 juguetes a la vez.', 'aviso');
+        return;
+      }
+      setCompararLista((prev) => [...prev, juguete]);
+      mostrarToast(`⚖️ "${juguete.nombre}" agregado para comparar (${compararLista.length + 1}/4).`, 'exito');
     }
   };
 
@@ -252,6 +275,15 @@ export const CatalogoView = () => {
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
+            onClick={() => setAsistenteAbierto(true)}
+            className="px-4 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-black transition flex items-center space-x-1.5 shadow-md cursor-pointer"
+          >
+            <Gift className="w-3.5 h-3.5 text-rose-400" />
+            <span>🎁 ¿No sabes qué regalar?</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setSoloOfertas(!soloOfertas)}
             className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 cursor-pointer ${
               soloOfertas
@@ -304,6 +336,7 @@ export const CatalogoView = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {juguetesMostrados.map((j) => {
             const esDeseado = deseosSet.has(j.id);
+            const estaEnComparador = compararLista.some((item) => item.id === j.id);
             const tieneOferta = j.precio_oferta !== null && Number(j.precio_oferta) > 0;
             const precioOficial = Number(tieneOferta ? j.precio_oferta : j.precio_venta);
             const descuentoPct = tieneOferta
@@ -356,13 +389,29 @@ export const CatalogoView = () => {
                       </div>
                     )}
 
-                    <button
-                      onClick={(e) => toggleDeseo(j.id, e)}
-                      title={esDeseado ? 'Quitar de favoritos' : 'Guardar en favoritos'}
-                      className="absolute bottom-3 right-3 p-2.5 rounded-2xl bg-white/95 backdrop-blur-md shadow-md text-slate-400 hover:text-rose-600 hover:scale-110 transition cursor-pointer"
-                    >
-                      <Heart className={`w-4 h-4 ${esDeseado ? 'text-rose-600 fill-rose-600' : ''}`} />
-                    </button>
+                    <div className="absolute bottom-3 right-3 flex items-center space-x-1.5">
+                      <button
+                        type="button"
+                        onClick={(e) => toggleComparar(j, e)}
+                        title={estaEnComparador ? 'Quitar de comparativa' : 'Comparar con otros juguetes'}
+                        className={`p-2 rounded-2xl backdrop-blur-md shadow-md transition cursor-pointer ${
+                          estaEnComparador
+                            ? 'bg-rose-600 text-white'
+                            : 'bg-white/95 text-slate-500 hover:text-rose-600'
+                        }`}
+                      >
+                        <Scale className="w-4 h-4" />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={(e) => toggleDeseo(j.id, e)}
+                        title={esDeseado ? 'Quitar de favoritos' : 'Guardar en favoritos'}
+                        className="p-2 rounded-2xl bg-white/95 backdrop-blur-md shadow-md text-slate-400 hover:text-rose-600 hover:scale-110 transition cursor-pointer"
+                      >
+                        <Heart className={`w-4 h-4 ${esDeseado ? 'text-rose-600 fill-rose-600' : ''}`} />
+                      </button>
+                    </div>
 
                     {!tieneOferta && j.quiebre_stock === 1 && (
                       <span className="absolute top-3 right-3 bg-amber-500 text-white text-[10px] font-black px-2.5 py-1 rounded-xl flex items-center space-x-1 shadow-sm">
@@ -429,6 +478,7 @@ export const CatalogoView = () => {
 
                   <div className="grid grid-cols-2 gap-2">
                     <button
+                      type="button"
                       onClick={() => { setJugueteSeleccionadoId(j.id); setModalAbierto(true); }}
                       className="py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-bold transition flex items-center justify-center space-x-1.5 cursor-pointer"
                     >
@@ -437,6 +487,7 @@ export const CatalogoView = () => {
                     </button>
 
                     <button
+                      type="button"
                       onClick={() => {
                         agregarAlCarrito(j, 1);
                         setBolsaAbierta(true);
@@ -456,6 +507,40 @@ export const CatalogoView = () => {
         </div>
       )}
 
+      <BarraFlotanteComparador
+        seleccionados={compararLista}
+        onAbrirComparador={() => setModalComparadorAbierto(true)}
+        onRemoverDeComparador={(id) => setCompararLista((prev) => prev.filter((item) => item.id !== id))}
+        onLimpiarComparador={() => setCompararLista([])}
+      />
+
+      <ModalComparadorJuguetes
+        abierto={modalComparadorAbierto}
+        alCerrar={() => setModalComparadorAbierto(false)}
+        juguetes={compararLista}
+        alComprar={(j) => {
+          agregarAlCarrito(j, 1);
+          setBolsaAbierta(true);
+          mostrarToast(`🛍️ "${j.nombre}" agregado a tu bolsa`, 'exito');
+        }}
+      />
+
+      <ModalAsistenteRegalo
+        abierto={asistenteAbierto}
+        alCerrar={() => setAsistenteAbierto(false)}
+        juguetes={todosJuguetes}
+        categorias={categorias}
+        alVerDetalle={(id) => {
+          setJugueteSeleccionadoId(id);
+          setModalAbierto(true);
+        }}
+        alComprar={(j) => {
+          agregarAlCarrito(j, 1);
+          setBolsaAbierta(true);
+          mostrarToast(`🛍️ "${j.nombre}" agregado a tu bolsa`, 'exito');
+        }}
+      />
+
       <ModalDetalleJuguete
         abierto={modalAbierto}
         alCerrar={() => {
@@ -463,6 +548,9 @@ export const CatalogoView = () => {
           cargarJuguetes(categoriaSeleccionada, busqueda, marcaSeleccionada, soloDestacados);
         }}
         jugueteId={jugueteSeleccionadoId}
+        alConsultarEnChat={(mensaje) => {
+          if (setVistaActual) setVistaActual('chat');
+        }}
       />
 
       <ModalNuevoJuguete
