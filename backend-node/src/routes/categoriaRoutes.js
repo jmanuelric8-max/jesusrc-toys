@@ -6,6 +6,7 @@ const router = Router();
 
 router.get('/', CategoriaController.listar);
 router.post('/', autenticar, autorizarRoles('ADMINISTRADOR', 'ALMACENERO'), CategoriaController.crear);
+router.put('/', autenticar, autorizarRoles('ADMINISTRADOR', 'ALMACENERO'), CategoriaController.actualizar);
 router.put(
   '/cambiar-estado',
   autenticar,

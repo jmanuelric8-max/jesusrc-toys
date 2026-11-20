@@ -3,18 +3,21 @@ import { apiFetch } from '../services/api';
 import { 
   FolderTree, 
   Plus, 
+  Pencil,
   CheckCircle2, 
   AlertCircle, 
   ToggleLeft, 
-  ToggleRight
+  ToggleRight,
+  X
 } from 'lucide-react';
 
 export const CategoriasView = () => {
   const [categorias, setCategorias] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [modalAbierto, setModalAbierto] = useState(false);
+  const [categoriaEditando, setCategoriaEditando] = useState(null);
 
-  // Formulario nueva categoría
+  // Formulario de categoría (Crear / Editar)
   const [nombre, setNombre] = useState('');
   const [descripcion, setDescripcion] = useState('');
   const [guardando, setGuardando] = useState(false);
@@ -37,30 +40,66 @@ export const CategoriasView = () => {
     }
   };
 
-  const handleCrearCategoria = async (e) => {
+  const abrirModalCrear = () => {
+    setCategoriaEditando(null);
+    setNombre('');
+    setDescripcion('');
+    setError('');
+    setModalAbierto(true);
+  };
+
+  const abrirModalEditar = (cat) => {
+    setCategoriaEditando(cat);
+    setNombre(cat.nombre || '');
+    setDescripcion(cat.descripcion || '');
+    setError('');
+    setModalAbierto(true);
+  };
+
+  const cerrarModal = () => {
+    if (guardando) return;
+    setModalAbierto(false);
+    setCategoriaEditando(null);
+    setNombre('');
+    setDescripcion('');
+    setError('');
+  };
+
+  const handleGuardarCategoria = async (e) => {
     e.preventDefault();
     setError('');
     setGuardando(true);
 
     try {
+      const esEdicion = categoriaEditando !== null;
       const res = await apiFetch('/categorias', {
-        method: 'POST',
-        body: JSON.stringify({
-          nombre: nombre.trim(),
-          descripcion: descripcion.trim()
-        })
+        method: esEdicion ? 'PUT' : 'POST',
+        body: JSON.stringify(
+          esEdicion
+            ? {
+                id: categoriaEditando.id,
+                nombre: nombre.trim(),
+                descripcion: descripcion.trim()
+              }
+            : {
+                nombre: nombre.trim(),
+                descripcion: descripcion.trim()
+              }
+        )
       });
 
       if (res.exito) {
-        setMensajeExito(`¡Categoría "${nombre}" creada y disponible en catálogo!`);
-        setModalAbierto(false);
-        setNombre('');
-        setDescripcion('');
+        setMensajeExito(
+          esEdicion
+            ? `¡Categoría "${nombre.trim()}" actualizada con éxito!`
+            : `¡Categoría "${nombre.trim()}" creada y disponible en catálogo!`
+        );
+        cerrarModal();
         cargarCategorias();
         setTimeout(() => setMensajeExito(''), 5000);
       }
     } catch (err) {
-      setError(err.message || 'Error al crear categoría.');
+      setError(err.message || 'Error al guardar categoría.');
     } finally {
       setGuardando(false);
     }
@@ -97,8 +136,8 @@ export const CategoriasView = () => {
         </div>
 
         <button
-          onClick={() => setModalAbierto(true)}
-          className="px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition shadow-lg shadow-rose-600/30 flex items-center space-x-2"
+          onClick={abrirModalCrear}
+          className="px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition shadow-lg shadow-rose-600/30 flex items-center space-x-2 cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>Registrar Nueva Categoría</span>
@@ -130,7 +169,7 @@ export const CategoriasView = () => {
                   <th className="py-3.5 px-4">Descripción Oficial</th>
                   <th className="py-3.5 px-4 text-center">Productos Asociados</th>
                   <th className="py-3.5 px-4 text-center">Estado</th>
-                  <th className="py-3.5 px-4 text-center">Acción</th>
+                  <th className="py-3.5 px-4 text-center">Acciones</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -138,7 +177,7 @@ export const CategoriasView = () => {
                   <tr key={c.id} className="hover:bg-slate-50/80 transition">
                     <td className="py-3.5 px-4">
                       <div className="font-extrabold text-slate-900">{c.nombre}</div>
-                      <div className="text-[10px] text-slate-400">ID: #{c.id}</div>
+                      <div className="text-[10px] text-slate-400 font-mono">ID: #{c.id}</div>
                     </td>
                     <td className="py-3.5 px-4 font-mono font-semibold text-rose-600">/{c.slug}</td>
                     <td className="py-3.5 px-4 text-slate-600 max-w-xs truncate" title={c.descripcion}>
@@ -157,17 +196,29 @@ export const CategoriasView = () => {
                       </span>
                     </td>
                     <td className="py-3.5 px-4 text-center">
-                      <button
-                        onClick={() => cambiarEstado(c.id, Number(c.activo))}
-                        title={Number(c.activo) === 1 ? 'Suspender categoría' : 'Activar categoría'}
-                        className="p-1 hover:bg-slate-100 rounded-lg text-slate-500 hover:text-slate-800 transition"
-                      >
-                        {Number(c.activo) === 1 ? (
-                          <ToggleRight className="w-5 h-5 text-emerald-600" />
-                        ) : (
-                          <ToggleLeft className="w-5 h-5 text-slate-400" />
-                        )}
-                      </button>
+                      <div className="flex items-center justify-center space-x-1.5">
+                        <button
+                          type="button"
+                          onClick={() => abrirModalEditar(c)}
+                          title="Editar nombre y descripción"
+                          className="p-1.5 bg-slate-100 hover:bg-indigo-600 text-slate-600 hover:text-white rounded-lg transition cursor-pointer"
+                        >
+                          <Pencil className="w-4 h-4" />
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => cambiarEstado(c.id, Number(c.activo))}
+                          title={Number(c.activo) === 1 ? 'Suspender categoría' : 'Activar categoría'}
+                          className="p-1 hover:bg-slate-100 rounded-lg text-slate-500 hover:text-slate-800 transition cursor-pointer"
+                        >
+                          {Number(c.activo) === 1 ? (
+                            <ToggleRight className="w-5 h-5 text-emerald-600" />
+                          ) : (
+                            <ToggleLeft className="w-5 h-5 text-slate-400" />
+                          )}
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -177,17 +228,36 @@ export const CategoriasView = () => {
         )}
       </div>
 
-      {/* Modal para Crear Categoría */}
+      {/* Modal para Crear / Editar Categoría */}
       {modalAbierto && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-200 space-y-5">
-            
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in"
+          onClick={cerrarModal}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-200 space-y-5 relative"
+          >
+            <button
+              type="button"
+              onClick={cerrarModal}
+              className="p-1.5 text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-100 transition absolute top-5 right-5 cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
             <div className="text-center">
               <div className="w-12 h-12 bg-rose-600 text-white rounded-2xl flex items-center justify-center mx-auto mb-2 shadow-lg shadow-rose-600/30">
-                <FolderTree className="w-6 h-6" />
+                {categoriaEditando ? <Pencil className="w-5 h-5" /> : <FolderTree className="w-6 h-6" />}
               </div>
-              <h3 className="text-xl font-black text-slate-900 tracking-tight">Nueva Categoría Comercial</h3>
-              <p className="text-xs text-slate-500">Expande las líneas de productos disponibles en tienda</p>
+              <h3 className="text-xl font-black text-slate-900 tracking-tight">
+                {categoriaEditando ? 'Editar Categoría Comercial' : 'Nueva Categoría Comercial'}
+              </h3>
+              <p className="text-xs text-slate-500">
+                {categoriaEditando
+                  ? 'Actualiza el nombre, slug SEO y descripción de la línea'
+                  : 'Expande las líneas de productos disponibles en tienda'}
+              </p>
             </div>
 
             {error && (
@@ -197,7 +267,7 @@ export const CategoriasView = () => {
               </div>
             )}
 
-            <form onSubmit={handleCrearCategoria} className="space-y-3">
+            <form onSubmit={handleGuardarCategoria} className="space-y-3">
               <div>
                 <label className="block text-[11px] font-bold text-slate-700 mb-1">Nombre de la Categoría</label>
                 <input
@@ -224,17 +294,17 @@ export const CategoriasView = () => {
               <div className="pt-2 flex space-x-2">
                 <button
                   type="button"
-                  onClick={() => setModalAbierto(false)}
-                  className="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition"
+                  onClick={cerrarModal}
+                  className="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={guardando}
-                  className="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition shadow-md shadow-rose-600/30 disabled:opacity-50"
+                  className="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition shadow-md shadow-rose-600/30 disabled:opacity-50 cursor-pointer"
                 >
-                  {guardando ? 'Guardando...' : 'Crear Categoría'}
+                  {guardando ? 'Guardando...' : categoriaEditando ? 'Guardar Cambios' : 'Crear Categoría'}
                 </button>
               </div>
             </form>
