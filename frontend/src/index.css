@@ -22,6 +22,15 @@ body {
   transition: background-color 0.25s ease, color 0.25s ease;
 }
 
+/* Utilidad para desplazamiento horizontal limpio sin barras visibles */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 /* ========================================================================== */
 /* PALETA DINÁMICA GLOBAL (APLICA EL ESTILO DE DECORACIÓN A TODAS LAS HOJAS)  */
 /* ========================================================================== */

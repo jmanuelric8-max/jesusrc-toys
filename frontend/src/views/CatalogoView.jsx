@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 import { CatalogoHeroBanner } from '../components/CatalogoHeroBanner';
-import { CintaMarcasOficiales } from '../components/CintaMarcasOficiales';
+import { CatalogoControlBar } from '../components/CatalogoControlBar';
 import { CatalogoSkeletonGrid } from '../components/CatalogoSkeletonGrid';
 import { BarraFlotanteComparador } from '../components/BarraFlotanteComparador';
 import { ModalComparadorJuguetes } from '../components/ModalComparadorJuguetes';
@@ -14,8 +14,8 @@ import { ModalNuevoJuguete } from '../components/ModalNuevoJuguete';
 import { ModalEditarFotoJuguete } from '../components/ModalEditarFotoJuguete';
 import { ModalEditarJuguete } from '../components/ModalEditarJuguete';
 import { 
-  Search, AlertTriangle, Star, Eye, Heart, Gift, Scale,
-  CheckCircle2, ShoppingBag, Camera, Pencil, Flame, Sparkles
+  AlertTriangle, Star, Eye, Heart, Scale,
+  CheckCircle2, ShoppingBag, Camera, Pencil
 } from 'lucide-react';
 
 function obtenerEmojiCategoria(nombre = '') {
@@ -44,6 +44,7 @@ export const CatalogoView = ({ setVistaActual }) => {
   const [soloDestacados, setSoloDestacados] = useState(false);
   const [soloOfertas, setSoloOfertas] = useState(false);
   const [busqueda, setBusqueda] = useState('');
+  const [orden, setOrden] = useState('recientes');
   const [cargando, setCargando] = useState(true);
   const [deseosSet, setDeseosSet] = useState(new Set());
 
@@ -173,6 +174,7 @@ export const CatalogoView = ({ setVistaActual }) => {
   const mostrarExitoTemporal = (texto) => {
     setMensajeExito(texto);
     mostrarToast(texto, 'exito');
+    cargarCategorias();
     cargarJuguetes(categoriaSeleccionada, busqueda, marcaSeleccionada, soloDestacados, true);
     setTimeout(() => setMensajeExito(''), 5500);
   };
@@ -182,8 +184,13 @@ export const CatalogoView = ({ setVistaActual }) => {
     cargarJuguetes(categoriaSeleccionada, busqueda, marcaSeleccionada, soloDestacados);
   };
 
+  const handleLimpiarBusqueda = () => {
+    setBusqueda('');
+    cargarJuguetes(categoriaSeleccionada, '', marcaSeleccionada, soloDestacados);
+  };
+
   const handleFiltrarCategoria = (id) => {
-    const nuevoId = categoriaSeleccionada === id ? null : id;
+    const nuevoId = id === null ? null : categoriaSeleccionada === id ? null : id;
     setCategoriaSeleccionada(nuevoId);
     cargarJuguetes(nuevoId, busqueda, marcaSeleccionada, soloDestacados);
   };
@@ -205,24 +212,30 @@ export const CatalogoView = ({ setVistaActual }) => {
     setSoloDestacados(false);
     setSoloOfertas(false);
     setBusqueda('');
+    setOrden('recientes');
     cargarJuguetes(null, '', '', false);
   };
 
-  const juguetesMostrados = soloOfertas
+  const juguetesFiltrados = soloOfertas
     ? juguetes.filter((j) => j.precio_oferta !== null && Number(j.precio_oferta) > 0)
     : juguetes;
 
+  const juguetesMostrados = [...juguetesFiltrados].sort((a, b) => {
+    const precioA = Number(a.precio_oferta || a.precio_venta);
+    const precioB = Number(b.precio_oferta || b.precio_venta);
+    if (orden === 'precio_asc') return precioA - precioB;
+    if (orden === 'precio_desc') return precioB - precioA;
+    if (orden === 'calificacion') {
+      return Number(b.calificacion_promedio || 5) - Number(a.calificacion_promedio || 5);
+    }
+    return Number(b.id) - Number(a.id);
+  });
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <CatalogoHeroBanner
         puedeEditarCatalogo={puedeEditarCatalogo}
         onNuevoProductoClick={() => setModalNuevoJugueteAbierto(true)}
-      />
-
-      <CintaMarcasOficiales
-        marcas={marcasDisponibles}
-        marcaSeleccionada={marcaSeleccionada}
-        onSeleccionarMarca={handleFiltrarMarca}
       />
 
       {mensajeExito && (
@@ -232,108 +245,45 @@ export const CatalogoView = ({ setVistaActual }) => {
         </div>
       )}
 
-      <div className="space-y-3">
-        <div className="flex flex-col lg:flex-row gap-3 items-start lg:items-center justify-between">
-          <div className="flex flex-wrap gap-2">
-            <button
-              onClick={() => handleFiltrarCategoria(null)}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition shadow-sm cursor-pointer ${
-                categoriaSeleccionada === null
-                  ? 'bg-rose-600 text-white shadow-rose-600/30'
-                  : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'
-              }`}
-            >
-              ✨ Todas las Categorías
-            </button>
-            {categorias.map((cat) => (
-              <button
-                key={cat.id}
-                onClick={() => handleFiltrarCategoria(cat.id)}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition shadow-sm cursor-pointer ${
-                  categoriaSeleccionada === cat.id
-                    ? 'bg-rose-600 text-white shadow-rose-600/30'
-                    : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'
-                }`}
-              >
-                {obtenerEmojiCategoria(cat.nombre)} {cat.nombre} ({cat.total_juguetes})
-              </button>
-            ))}
-          </div>
-
-          <form onSubmit={handleBuscar} className="w-full lg:w-72 relative shrink-0">
-            <input
-              type="text"
-              placeholder="Buscar juguete, marca o SKU..."
-              value={busqueda}
-              onChange={(e) => setBusqueda(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 shadow-sm"
-            />
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
-          </form>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setAsistenteAbierto(true)}
-            className="px-4 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-black transition flex items-center space-x-1.5 shadow-md cursor-pointer"
-          >
-            <Gift className="w-3.5 h-3.5 text-rose-400" />
-            <span>🎁 ¿No sabes qué regalar?</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setSoloOfertas(!soloOfertas)}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 cursor-pointer ${
-              soloOfertas
-                ? 'bg-rose-600 text-white shadow-sm'
-                : 'bg-white text-rose-600 border border-rose-200 hover:bg-rose-50'
-            }`}
-          >
-            <Flame className="w-3.5 h-3.5" />
-            <span>🔥 Solo Ofertas</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleToggleDestacados}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 cursor-pointer ${
-              soloDestacados
-                ? 'bg-amber-500 text-white shadow-sm'
-                : 'bg-white text-amber-700 border border-amber-200 hover:bg-amber-50'
-            }`}
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>⭐ Destacados</span>
-          </button>
-
-          {(categoriaSeleccionada || marcaSeleccionada || soloDestacados || soloOfertas || busqueda) && (
-            <button
-              type="button"
-              onClick={limpiarFiltros}
-              className="px-3 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-xl text-xs font-bold transition cursor-pointer"
-            >
-              ✖ Limpiar Filtros
-            </button>
-          )}
-        </div>
-      </div>
+      <CatalogoControlBar
+        busqueda={busqueda}
+        setBusqueda={setBusqueda}
+        onBuscarSubmit={handleBuscar}
+        onLimpiarBusqueda={handleLimpiarBusqueda}
+        orden={orden}
+        setOrden={setOrden}
+        categorias={categorias}
+        categoriaSeleccionada={categoriaSeleccionada}
+        onFiltrarCategoria={handleFiltrarCategoria}
+        marcasDisponibles={marcasDisponibles}
+        marcaSeleccionada={marcaSeleccionada}
+        onFiltrarMarca={handleFiltrarMarca}
+        soloOfertas={soloOfertas}
+        setSoloOfertas={setSoloOfertas}
+        soloDestacados={soloDestacados}
+        onToggleDestacados={handleToggleDestacados}
+        onAbrirAsistente={() => setAsistenteAbierto(true)}
+        onLimpiarFiltros={limpiarFiltros}
+        totalResultados={juguetesMostrados.length}
+        obtenerEmojiCategoria={obtenerEmojiCategoria}
+      />
 
       {cargando ? (
-        <CatalogoSkeletonGrid cantidad={6} />
+        <CatalogoSkeletonGrid cantidad={8} />
       ) : juguetesMostrados.length === 0 ? (
         <div className="text-center py-20 bg-white rounded-3xl border border-slate-200">
-          <p className="text-slate-600 font-semibold text-base">No se encontraron juguetes con los criterios seleccionados.</p>
+          <p className="text-slate-600 font-semibold text-base">
+            No se encontraron juguetes con los criterios seleccionados.
+          </p>
           <button
             onClick={limpiarFiltros}
-            className="mt-4 px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold hover:bg-slate-800 transition cursor-pointer"
+            className="mt-4 px-5 py-2.5 bg-slate-900 text-white rounded-xl text-xs font-bold hover:bg-slate-800 transition cursor-pointer"
           >
             Restablecer Filtros
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
           {juguetesMostrados.map((j) => {
             const esDeseado = deseosSet.has(j.id);
             const estaEnComparador = compararLista.some((item) => item.id === j.id);
@@ -349,42 +299,47 @@ export const CatalogoView = ({ setVistaActual }) => {
                 className="toy-card-elevate bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm flex flex-col justify-between group"
               >
                 <div>
-                  <div className="h-64 bg-slate-50 relative overflow-hidden flex items-center justify-center p-4 border-b border-slate-100">
+                  <div className="h-60 bg-slate-50 relative overflow-hidden flex items-center justify-center p-5 border-b border-slate-100">
                     <img
                       src={j.imagen_portada}
                       alt={j.nombre}
                       className="max-h-full max-w-full object-contain rounded-xl group-hover:scale-110 transition duration-500"
                     />
 
-                    <span className="absolute top-3 left-3 bg-slate-900/85 backdrop-blur-md text-white text-[11px] font-bold px-3 py-1 rounded-xl shadow-sm">
+                    <span className="absolute top-3 left-3 bg-slate-900/85 backdrop-blur-md text-white text-[10px] font-bold px-2.5 py-1 rounded-xl shadow-sm">
                       {j.marca}
                     </span>
 
                     {tieneOferta && descuentoPct > 0 && (
                       <span className="absolute top-3 right-3 bg-rose-600 text-white text-[10px] font-black px-2.5 py-1 rounded-xl shadow-md">
-                        🔥 -{descuentoPct}% OFF
+                        -{descuentoPct}% OFF
+                      </span>
+                    )}
+
+                    {!tieneOferta && j.quiebre_stock === 1 && (
+                      <span className="absolute top-3 right-3 bg-amber-500 text-white text-[10px] font-black px-2.5 py-1 rounded-xl flex items-center space-x-1 shadow-sm">
+                        <AlertTriangle className="w-3 h-3" />
+                        <span>BAJO STOCK</span>
                       </span>
                     )}
 
                     {puedeEditarCatalogo && (
-                      <div className="absolute bottom-3 left-3 flex items-center space-x-1.5 opacity-95 group-hover:opacity-100 transition">
+                      <div className="absolute bottom-3 left-3 flex items-center space-x-1.5 opacity-95 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity duration-200">
                         <button
                           type="button"
                           onClick={(e) => { e.stopPropagation(); setJugueteEditarFoto(j); }}
                           title="Cambiar foto del juguete"
-                          className="px-2.5 py-1.5 rounded-xl bg-slate-900/85 hover:bg-rose-600 text-white backdrop-blur-md shadow-md text-[10px] font-bold flex items-center space-x-1 transition cursor-pointer"
+                          className="p-2 rounded-xl bg-slate-900/85 hover:bg-rose-600 text-white backdrop-blur-md shadow-md transition cursor-pointer"
                         >
                           <Camera className="w-3.5 h-3.5" />
-                          <span>Foto</span>
                         </button>
                         <button
                           type="button"
                           onClick={(e) => { e.stopPropagation(); setJugueteEditarDatos(j); }}
                           title="Editar nombre, precio, oferta o relacionados"
-                          className="px-2.5 py-1.5 rounded-xl bg-slate-900/85 hover:bg-indigo-600 text-white backdrop-blur-md shadow-md text-[10px] font-bold flex items-center space-x-1 transition cursor-pointer"
+                          className="p-2 rounded-xl bg-slate-900/85 hover:bg-indigo-600 text-white backdrop-blur-md shadow-md transition cursor-pointer"
                         >
                           <Pencil className="w-3.5 h-3.5" />
-                          <span>Editar</span>
                         </button>
                       </div>
                     )}
@@ -394,49 +349,44 @@ export const CatalogoView = ({ setVistaActual }) => {
                         type="button"
                         onClick={(e) => toggleComparar(j, e)}
                         title={estaEnComparador ? 'Quitar de comparativa' : 'Comparar con otros juguetes'}
-                        className={`p-2 rounded-2xl backdrop-blur-md shadow-md transition cursor-pointer ${
+                        className={`p-2 rounded-xl backdrop-blur-md shadow-sm border transition cursor-pointer ${
                           estaEnComparador
-                            ? 'bg-rose-600 text-white'
-                            : 'bg-white/95 text-slate-500 hover:text-rose-600'
+                            ? 'bg-rose-600 text-white border-rose-600'
+                            : 'bg-white/95 text-slate-500 hover:text-rose-600 border-slate-200'
                         }`}
                       >
-                        <Scale className="w-4 h-4" />
+                        <Scale className="w-3.5 h-3.5" />
                       </button>
 
                       <button
                         type="button"
                         onClick={(e) => toggleDeseo(j.id, e)}
                         title={esDeseado ? 'Quitar de favoritos' : 'Guardar en favoritos'}
-                        className="p-2 rounded-2xl bg-white/95 backdrop-blur-md shadow-md text-slate-400 hover:text-rose-600 hover:scale-110 transition cursor-pointer"
+                        className="p-2 rounded-xl bg-white/95 backdrop-blur-md shadow-sm border border-slate-200 text-slate-400 hover:text-rose-600 hover:scale-105 transition cursor-pointer"
                       >
-                        <Heart className={`w-4 h-4 ${esDeseado ? 'text-rose-600 fill-rose-600' : ''}`} />
+                        <Heart className={`w-3.5 h-3.5 ${esDeseado ? 'text-rose-600 fill-rose-600' : ''}`} />
                       </button>
                     </div>
-
-                    {!tieneOferta && j.quiebre_stock === 1 && (
-                      <span className="absolute top-3 right-3 bg-amber-500 text-white text-[10px] font-black px-2.5 py-1 rounded-xl flex items-center space-x-1 shadow-sm">
-                        <AlertTriangle className="w-3 h-3" />
-                        <span>STOCK CRÍTICO</span>
-                      </span>
-                    )}
                   </div>
 
-                  <div className="p-5 space-y-2">
-                    <div className="flex items-center justify-between text-xs text-slate-500">
-                      <span className="font-semibold">
+                  <div className="p-4 sm:p-5 space-y-2">
+                    <div className="flex items-center justify-between gap-2 text-[11px] text-slate-500">
+                      <span className="font-semibold truncate">
                         {obtenerEmojiCategoria(j.categoria_nombre)} {j.categoria_nombre}
                       </span>
-                      <span className="font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-lg">
+                      <span className="font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-lg shrink-0">
                         {j.edad_recomendada}
                       </span>
                     </div>
 
-                    <h3 className="font-black text-slate-900 text-base line-clamp-1 group-hover:text-rose-600 transition">
+                    <h3 className="font-black text-slate-900 text-sm sm:text-base line-clamp-1 group-hover:text-rose-600 transition">
                       {j.nombre}
                     </h3>
-                    <p className="text-slate-500 text-xs line-clamp-2 leading-relaxed">{j.descripcion}</p>
+                    <p className="text-slate-500 text-xs line-clamp-2 leading-relaxed min-h-[2.25rem]">
+                      {j.descripcion}
+                    </p>
 
-                    <div className="flex items-center space-x-1.5 pt-1">
+                    <div className="flex items-center space-x-1.5 pt-0.5">
                       <div className="flex text-amber-400">
                         {[1, 2, 3, 4, 5].map((s) => (
                           <Star
@@ -452,7 +402,7 @@ export const CatalogoView = ({ setVistaActual }) => {
                   </div>
                 </div>
 
-                <div className="p-5 pt-3 border-t border-slate-100 mt-2 flex flex-col space-y-3">
+                <div className="p-4 sm:p-5 pt-3 border-t border-slate-100 flex flex-col space-y-3">
                   <div className="flex items-center justify-between">
                     <div>
                       <div className="text-[10px] text-slate-400 font-medium">
@@ -471,7 +421,7 @@ export const CatalogoView = ({ setVistaActual }) => {
                     <div className="text-right">
                       <div className="text-[10px] text-slate-500 font-medium">Stock:</div>
                       <div className={`text-xs font-extrabold ${j.stock_actual <= j.stock_minimo ? 'text-amber-600' : 'text-emerald-600'}`}>
-                        {j.stock_actual} unidades
+                        {j.stock_actual} un.
                       </div>
                     </div>
                   </div>
@@ -548,7 +498,7 @@ export const CatalogoView = ({ setVistaActual }) => {
           cargarJuguetes(categoriaSeleccionada, busqueda, marcaSeleccionada, soloDestacados);
         }}
         jugueteId={jugueteSeleccionadoId}
-        alConsultarEnChat={(mensaje) => {
+        alConsultarEnChat={() => {
           if (setVistaActual) setVistaActual('chat');
         }}
       />

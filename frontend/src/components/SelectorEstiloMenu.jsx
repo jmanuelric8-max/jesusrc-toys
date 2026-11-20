@@ -11,11 +11,11 @@ export const SelectorEstiloMenu = () => {
       <button
         type="button"
         onClick={() => setAbierto((prev) => !prev)}
-        className="flex items-center space-x-1.5 px-3 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white transition border border-slate-800 text-xs font-bold cursor-pointer"
+        className="flex items-center space-x-1.5 px-2.5 xl:px-3 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white transition border border-slate-800 text-xs font-bold cursor-pointer"
         title="Decorar y cambiar paleta de colores"
       >
         <Palette className="w-4 h-4 text-rose-400" />
-        <span className="hidden md:inline">{estiloActual.emoji} Decorar</span>
+        <span className="hidden xl:inline">{estiloActual.emoji} Decorar</span>
       </button>
 
       {abierto && (

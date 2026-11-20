@@ -8,7 +8,7 @@ import { SelectorEstiloMenu } from './SelectorEstiloMenu';
 import { 
   ShoppingBag, LogOut, Bell, AlertTriangle, 
   FileText, Truck, Sun, Moon, ChevronDown, User, Search,
-  Volume2, VolumeX
+  Volume2, VolumeX, Menu, X
 } from 'lucide-react';
 
 export const Navbar = ({ vistaActual, setVistaActual, onAbrirSpotlight }) => {
@@ -19,6 +19,7 @@ export const Navbar = ({ vistaActual, setVistaActual, onAbrirSpotlight }) => {
   const [empresa, setEmpresa] = useState({ nombre_comercial: 'Jesús RC Toys' });
   const [notificacionesAbierto, setNotificacionesAbierto] = useState(false);
   const [menuAbierto, setMenuAbierto] = useState(null);
+  const [menuMovilAbierto, setMenuMovilAbierto] = useState(false);
   const [alertas, setAlertas] = useState({ quiebres: 0, despachosPendientes: 0 });
   const [chatNoLeidos, setChatNoLeidos] = useState(0);
   const [silenciado, setSilenciado] = useState(() => estaSilenciado());
@@ -101,17 +102,19 @@ export const Navbar = ({ vistaActual, setVistaActual, onAbrirSpotlight }) => {
     sonidoPop();
     setMenuAbierto(null);
     setNotificacionesAbierto(false);
+    setMenuMovilAbierto(false);
     setVistaActual(vista);
   };
 
   const handleCerrarSesion = async () => {
     sonidoPop();
+    setMenuMovilAbierto(false);
     await cerrarSesion();
     setVistaActual('catalogo');
   };
 
   const claseBotonNav = (activo) =>
-    `flex items-center space-x-1.5 px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer ${
+    `flex items-center space-x-1.5 px-2.5 xl:px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer shrink-0 ${
       activo
         ? 'bg-rose-600 text-white shadow-lg shadow-rose-600/30'
         : 'text-slate-300 hover:text-white hover:bg-slate-900 border border-transparent hover:border-slate-700'
@@ -131,6 +134,7 @@ export const Navbar = ({ vistaActual, setVistaActual, onAbrirSpotlight }) => {
     { id: 'cupones', label: '🎟️ Cupones Promo' },
     { id: 'moderacion', label: '⭐ Moderar Reseñas' },
     { id: 'deseos', label: '❤️ Demanda y Deseos' },
+    { id: 'reclamaciones', label: '📖 Libro de Reclamos' },
     { id: 'usuarios', label: '👤 Usuarios y Roles' },
     { id: 'servidor', label: '🖥️ Consola Servidor' },
     { id: 'sesiones', label: '🔐 Seguridad Sesiones' },
@@ -141,28 +145,39 @@ export const Navbar = ({ vistaActual, setVistaActual, onAbrirSpotlight }) => {
   return (
     <header className="bg-slate-950/95 backdrop-blur-md text-white sticky top-0 z-50 shadow-xl border-b border-slate-800/80">
       <div className="max-w-[1650px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20 gap-3">
+        <div className="flex items-center justify-between h-[72px] gap-2">
           
-          {/* Logo Dinámico */}
-          <div
-            className="flex items-center space-x-3 cursor-pointer shrink-0 group"
-            onClick={() => navegar('catalogo')}
-          >
-            <div className="w-11 h-11 rounded-2xl bg-rose-600 flex items-center justify-center font-black text-lg tracking-wider shadow-lg shadow-rose-600/30 border border-white/20 group-hover:scale-110 group-hover:rotate-3 transition duration-300">
-              {inicialesLogo}
-            </div>
-            <div>
-              <span className="font-black text-lg tracking-tight text-white block leading-none group-hover:text-rose-400 transition">
-                {empresa.nombre_comercial}
-              </span>
-              <span className="text-[10px] text-rose-400 font-bold uppercase tracking-widest mt-1 block">
-                ✨ Juguetería Oficial
-              </span>
+          {/* Logo Dinámico + Botón Menú Móvil */}
+          <div className="flex items-center space-x-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setMenuMovilAbierto((prev) => !prev)}
+              className="lg:hidden p-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 cursor-pointer"
+              title="Abrir menú"
+            >
+              {menuMovilAbierto ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+
+            <div
+              className="flex items-center space-x-2.5 cursor-pointer group"
+              onClick={() => navegar('catalogo')}
+            >
+              <div className="w-10 h-10 rounded-2xl bg-rose-600 flex items-center justify-center font-black text-base tracking-wider shadow-lg shadow-rose-600/30 border border-white/20 group-hover:scale-105 transition duration-300">
+                {inicialesLogo}
+              </div>
+              <div className="hidden sm:block">
+                <span className="font-black text-base tracking-tight text-white block leading-none group-hover:text-rose-400 transition">
+                  {empresa.nombre_comercial}
+                </span>
+                <span className="text-[9px] text-rose-400 font-bold uppercase tracking-widest mt-1 block">
+                  Juguetería Oficial
+                </span>
+              </div>
             </div>
           </div>
 
-          {/* Menú Principal */}
-          <nav className="flex items-center flex-wrap gap-1.5 py-2">
+          {/* Menú Desktop en 1 sola línea ordenada */}
+          <nav className="hidden lg:flex items-center space-x-1 flex-nowrap">
             <button onClick={() => navegar('catalogo')} className={claseBotonNav(vistaActual === 'catalogo')}>
               <span>🧸 Catálogo</span>
             </button>
@@ -215,7 +230,10 @@ export const Navbar = ({ vistaActual, setVistaActual, onAbrirSpotlight }) => {
                 <div className="relative">
                   <button
                     type="button"
-                    onClick={() => setMenuAbierto(menuAbierto === 'almacen' ? null : 'almacen')}
+                    onClick={() => {
+                      setNotificacionesAbierto(false);
+                      setMenuAbierto(menuAbierto === 'almacen' ? null : 'almacen');
+                    }}
                     className={claseBotonNav(itemsAlmacen.some((i) => i.id === vistaActual))}
                   >
                     <span>📦 Almacén</span>
@@ -244,7 +262,10 @@ export const Navbar = ({ vistaActual, setVistaActual, onAbrirSpotlight }) => {
                 <div className="relative">
                   <button
                     type="button"
-                    onClick={() => setMenuAbierto(menuAbierto === 'gerencia' ? null : 'gerencia')}
+                    onClick={() => {
+                      setNotificacionesAbierto(false);
+                      setMenuAbierto(menuAbierto === 'gerencia' ? null : 'gerencia');
+                    }}
                     className={claseBotonNav(itemsGerencia.some((i) => i.id === vistaActual))}
                   >
                     <span>📊 Gerencia</span>
@@ -253,7 +274,7 @@ export const Navbar = ({ vistaActual, setVistaActual, onAbrirSpotlight }) => {
                   {menuAbierto === 'gerencia' && (
                     <>
                       <div className="fixed inset-0 z-40" onClick={() => setMenuAbierto(null)} />
-                      <div className="absolute left-0 mt-2 w-56 bg-white rounded-2xl shadow-2xl border border-slate-200 p-2 text-slate-900 z-50 space-y-1 animate-in fade-in zoom-in-95">
+                      <div className="absolute left-0 mt-2 w-56 bg-white rounded-2xl shadow-2xl border border-slate-200 p-2 text-slate-900 z-50 space-y-1 animate-in fade-in zoom-in-95 max-h-[75vh] overflow-y-auto">
                         {itemsGerencia.map((it) => (
                           <button
                             key={it.id}
@@ -289,26 +310,27 @@ export const Navbar = ({ vistaActual, setVistaActual, onAbrirSpotlight }) => {
               </button>
             )}
 
-            <button onClick={() => navegar('reclamaciones')} className={claseBotonNav(vistaActual === 'reclamaciones')}>
-              <span>📖 Reclamos</span>
-            </button>
+            {!esAdmin && (
+              <button onClick={() => navegar('reclamaciones')} className={claseBotonNav(vistaActual === 'reclamaciones')}>
+                <span>📖 Reclamos</span>
+              </button>
+            )}
           </nav>
 
           {/* Herramientas Derecha */}
-          <div className="flex items-center space-x-2 shrink-0">
+          <div className="flex items-center space-x-1.5 shrink-0">
             <button
               type="button"
               onClick={onAbrirSpotlight}
-              className="flex items-center space-x-1.5 px-3 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white transition border border-slate-800 text-xs font-bold cursor-pointer"
+              className="flex items-center space-x-1.5 px-2.5 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white transition border border-slate-800 text-xs font-bold cursor-pointer"
               title="Buscador rápido (Ctrl + K)"
             >
-              <Search className="w-3.5 h-3.5 text-rose-400" />
-              <span className="hidden xl:inline font-mono text-[10px] bg-slate-800 px-1.5 py-0.5 rounded">
+              <Search className="w-4 h-4 text-rose-400" />
+              <span className="hidden 2xl:inline font-mono text-[10px] bg-slate-800 px-1.5 py-0.5 rounded">
                 Ctrl+K
               </span>
             </button>
 
-            {/* Alternador de Sonido */}
             <button
               type="button"
               onClick={handleToggleSonido}
@@ -356,6 +378,7 @@ export const Navbar = ({ vistaActual, setVistaActual, onAbrirSpotlight }) => {
                 <button
                   onClick={() => {
                     sonidoPop();
+                    setMenuAbierto(null);
                     setNotificacionesAbierto(!notificacionesAbierto);
                   }}
                   className="p-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white transition border border-slate-800 relative cursor-pointer"
@@ -370,45 +393,48 @@ export const Navbar = ({ vistaActual, setVistaActual, onAbrirSpotlight }) => {
                 </button>
 
                 {notificacionesAbierto && (
-                  <div className="absolute right-0 mt-3 w-80 bg-white rounded-3xl shadow-2xl border border-slate-100 p-4 text-slate-900 z-50 space-y-2 text-xs">
-                    <div className="flex items-center justify-between border-b pb-2">
-                      <span className="font-extrabold">🔔 Centro de Alertas</span>
-                      <span className="text-[10px] font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-md">
-                        {totalNotificaciones} activas
-                      </span>
-                    </div>
-                    {alertas.quiebres > 0 && (
-                      <div onClick={() => navegar('kardex')} className="p-2.5 bg-amber-50 hover:bg-amber-100 rounded-xl cursor-pointer border border-amber-200 flex items-start space-x-2">
-                        <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                  <>
+                    <div className="fixed inset-0 z-40" onClick={() => setNotificacionesAbierto(false)} />
+                    <div className="absolute right-0 mt-3 w-80 bg-white rounded-3xl shadow-2xl border border-slate-100 p-4 text-slate-900 z-50 space-y-2 text-xs">
+                      <div className="flex items-center justify-between border-b pb-2">
+                        <span className="font-extrabold">🔔 Centro de Alertas</span>
+                        <span className="text-[10px] font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-md">
+                          {totalNotificaciones} activas
+                        </span>
+                      </div>
+                      {alertas.quiebres > 0 && (
+                        <div onClick={() => navegar('kardex')} className="p-2.5 bg-amber-50 hover:bg-amber-100 rounded-xl cursor-pointer border border-amber-200 flex items-start space-x-2">
+                          <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                          <div>
+                            <div className="font-bold">Quiebre de Stock</div>
+                            <div className="text-[11px] text-slate-500">{alertas.quiebres} juguetes en nivel crítico.</div>
+                          </div>
+                        </div>
+                      )}
+                      {alertas.despachosPendientes > 0 && (
+                        <div onClick={() => navegar('despachos')} className="p-2.5 bg-blue-50 hover:bg-blue-100 rounded-xl cursor-pointer border border-blue-200 flex items-start space-x-2">
+                          <Truck className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                          <div>
+                            <div className="font-bold">Despachos Pendientes</div>
+                            <div className="text-[11px] text-slate-500">{alertas.despachosPendientes} pedidos por enviar.</div>
+                          </div>
+                        </div>
+                      )}
+                      <div onClick={() => navegar('reclamaciones')} className="p-2.5 bg-slate-50 hover:bg-slate-100 rounded-xl cursor-pointer border border-slate-200 flex items-start space-x-2">
+                        <FileText className="w-4 h-4 text-slate-600 shrink-0 mt-0.5" />
                         <div>
-                          <div className="font-bold">Quiebre de Stock</div>
-                          <div className="text-[11px] text-slate-500">{alertas.quiebres} juguetes en nivel crítico.</div>
+                          <div className="font-bold">Libro de Reclamaciones</div>
+                          <div className="text-[11px] text-slate-500">Bandeja oficial INDECOPI.</div>
                         </div>
                       </div>
-                    )}
-                    {alertas.despachosPendientes > 0 && (
-                      <div onClick={() => navegar('despachos')} className="p-2.5 bg-blue-50 hover:bg-blue-100 rounded-xl cursor-pointer border border-blue-200 flex items-start space-x-2">
-                        <Truck className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
-                        <div>
-                          <div className="font-bold">Despachos Pendientes</div>
-                          <div className="text-[11px] text-slate-500">{alertas.despachosPendientes} pedidos por enviar.</div>
-                        </div>
-                      </div>
-                    )}
-                    <div onClick={() => navegar('reclamaciones')} className="p-2.5 bg-slate-50 hover:bg-slate-100 rounded-xl cursor-pointer border border-slate-200 flex items-start space-x-2">
-                      <FileText className="w-4 h-4 text-slate-600 shrink-0 mt-0.5" />
-                      <div>
-                        <div className="font-bold">Libro de Reclamaciones</div>
-                        <div className="text-[11px] text-slate-500">Bandeja oficial INDECOPI.</div>
-                      </div>
                     </div>
-                  </div>
+                  </>
                 )}
               </div>
             )}
 
             {usuario ? (
-              <div className="flex items-center space-x-2.5 bg-slate-900/90 border border-slate-800 p-1.5 pr-2.5 rounded-2xl">
+              <div className="flex items-center space-x-2 bg-slate-900/90 border border-slate-800 p-1.5 pr-2 rounded-2xl">
                 <div
                   onClick={() => navegar('perfil')}
                   className="w-8 h-8 rounded-xl flex items-center justify-center border border-rose-500 cursor-pointer hover:scale-105 transition bg-rose-600 overflow-hidden shrink-0"
@@ -421,9 +447,9 @@ export const Navbar = ({ vistaActual, setVistaActual, onAbrirSpotlight }) => {
                   )}
                 </div>
 
-                <div onClick={() => navegar('perfil')} className="text-left hidden xl:block cursor-pointer">
+                <div onClick={() => navegar('perfil')} className="text-left hidden xl:block cursor-pointer max-w-[140px]">
                   <div className="text-[9px] font-bold text-rose-400 leading-none">{usuario.rol_nombre}</div>
-                  <div className="text-xs font-extrabold text-white leading-tight mt-0.5 hover:text-rose-400 transition">
+                  <div className="text-xs font-extrabold text-white leading-tight mt-0.5 hover:text-rose-400 transition truncate">
                     {usuario.nombres} {usuario.apellidos ? usuario.apellidos.split(' ')[0] : ''}
                   </div>
                 </div>
@@ -439,7 +465,7 @@ export const Navbar = ({ vistaActual, setVistaActual, onAbrirSpotlight }) => {
             ) : (
               <button
                 onClick={() => navegar('login')}
-                className="flex items-center space-x-2 bg-rose-600 hover:bg-rose-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition shadow-lg shadow-rose-600/30 cursor-pointer"
+                className="flex items-center space-x-1.5 bg-rose-600 hover:bg-rose-700 text-white px-3.5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition shadow-lg shadow-rose-600/30 cursor-pointer"
               >
                 <User className="w-4 h-4" />
                 <span>Ingresar</span>
@@ -448,6 +474,65 @@ export const Navbar = ({ vistaActual, setVistaActual, onAbrirSpotlight }) => {
           </div>
 
         </div>
+
+        {/* Menú desplegable en móviles/tablets (< lg) */}
+        {menuMovilAbierto && (
+          <div className="lg:hidden pb-4 pt-2 border-t border-slate-800 space-y-2 animate-in fade-in">
+            <div className="flex flex-wrap gap-1.5">
+              <button onClick={() => navegar('catalogo')} className={claseBotonNav(vistaActual === 'catalogo')}>
+                <span>🧸 Catálogo</span>
+              </button>
+              {esCliente && (
+                <>
+                  <button onClick={() => navegar('deseos')} className={claseBotonNav(vistaActual === 'deseos')}>
+                    <span>❤️ Favoritos</span>
+                  </button>
+                  <button onClick={() => navegar('club')} className={claseBotonNav(vistaActual === 'club')}>
+                    <span>🏆 Mi Club</span>
+                  </button>
+                </>
+              )}
+              {usuario && (
+                <button onClick={() => navegar('mis-pedidos')} className={claseBotonNav(vistaActual === 'mis-pedidos')}>
+                  <span>📦 Mis Pedidos</span>
+                </button>
+              )}
+              {(esAdmin || esCajero) && (
+                <>
+                  <button onClick={() => navegar('pos')} className={claseBotonNav(vistaActual === 'pos')}>
+                    <span>🛒 POS Venta</span>
+                  </button>
+                  <button onClick={() => navegar('ventas')} className={claseBotonNav(vistaActual === 'ventas')}>
+                    <span>🧾 Ventas</span>
+                  </button>
+                  <button onClick={() => navegar('despachos')} className={claseBotonNav(vistaActual === 'despachos')}>
+                    <span>🚚 Despachos</span>
+                  </button>
+                </>
+              )}
+              {(esAdmin || esAlmacenero) && itemsAlmacen.map((it) => (
+                <button key={it.id} onClick={() => navegar(it.id)} className={claseBotonNav(vistaActual === it.id)}>
+                  <span>{it.label}</span>
+                </button>
+              ))}
+              {esAdmin && itemsGerencia.map((it) => (
+                <button key={it.id} onClick={() => navegar(it.id)} className={claseBotonNav(vistaActual === it.id)}>
+                  <span>{it.label}</span>
+                </button>
+              ))}
+              {usuario && (
+                <button onClick={() => navegar('chat')} className={claseBotonNav(vistaActual === 'chat')}>
+                  <span>💬 Chat {chatNoLeidos > 0 ? `(${chatNoLeidos})` : ''}</span>
+                </button>
+              )}
+              {!esAdmin && (
+                <button onClick={() => navegar('reclamaciones')} className={claseBotonNav(vistaActual === 'reclamaciones')}>
+                  <span>📖 Reclamos</span>
+                </button>
+              )}
+            </div>
+          </div>
+        )}
       </div>
     </header>
   );
